@@ -1,0 +1,35 @@
+{
+  "id": "people",
+  "name": "People",
+  "version": "1.0.0",
+  "description": "Find the faces in your photos, group the ones that look alike and name them. A name becomes a keyword on every photo the person is in, so you can filter the grid to them. Everything is read on this computer, and no photo or face is ever uploaded.",
+  "author": "Anthony Reimche",
+  "main": "dist/index.js",
+  "license": "GPL-3.0-or-later",
+  "categories": [
+    "library",
+    "metadata"
+  ],
+  "keywords": [
+    "people",
+    "faces",
+    "face detection",
+    "face recognition",
+    "tagging",
+    "keywords",
+    "portrait"
+  ],
+  "repository": "anthonyreimche/People",
+  "worksWith": [
+    "anthonyreimche/Keywords",
+    "anthonyreimche/Hierarchical-Keywording"
+  ],
+  "minAppVersion": "3.2.10",
+  "permissions": {
+    "network": [
+      "https://github.com",
+      "https://media.githubusercontent.com"
+    ],
+    "reason": "Downloads the two face models (about 10 MB together) once, the first time you scan photos."
+  }
+}

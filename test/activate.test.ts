@@ -32,7 +32,7 @@ describe("activate", () => {
   it("is built for Safelight 3.2.10, which has the model download", () => {
     expect(manifest.minAppVersion).toBe("3.2.10");
     expect(manifest.license).toBe("GPL-3.0-or-later");
-    expect(manifest.version).toBe("1.0.0");
+    expect(manifest.version).toBe("1.1.0");
   });
 
   it("registers preferences for every taste, each with its usual choice", () => {

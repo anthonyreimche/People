@@ -202,6 +202,8 @@ describe("the people", () => {
     expect(faces.getAttribute("data-section")).toBe("Unnamed: 3 faces");
     const remove = within(faces).getAllByTitle("Not this person: take this face out of the group.");
     expect(remove).toHaveLength(3);
+    expect(remove[0].getAttribute("data-variant")).toBe("ghost");
+    expect(remove[0].getAttribute("data-size")).toBe("icon");
     await act(async () => void fireEvent.click(remove[0]));
     sync();
     const sizes = people.people.view.unnamed.map((v) => v.faces.length);

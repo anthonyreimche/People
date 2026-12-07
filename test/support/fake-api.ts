@@ -189,8 +189,8 @@ export function fakeApi(photos: CatalogPhoto[] = []): Rig {
         notices.push(n);
         return { update: (next: Partial<NoticeOptions>) => void n.updates.push(next), close: () => void (n.closed = true) };
       },
-      Button: ({ children, onClick, disabled, title, variant }: { children?: React.ReactNode; onClick?: () => void; disabled?: boolean; title?: string; variant?: string }) =>
-        React.createElement("button", { onClick, disabled, title, "data-variant": variant }, children),
+      Button: ({ children, onClick, disabled, title, variant, size, className, "aria-label": ariaLabel }: { children?: React.ReactNode; onClick?: () => void; disabled?: boolean; title?: string; variant?: string; size?: string; className?: string; "aria-label"?: string }) =>
+        React.createElement("button", { onClick, disabled, title, className, "aria-label": ariaLabel, "data-variant": variant, "data-size": size }, children),
       Stack: ({ children, gap = 8 }: { children?: React.ReactNode; gap?: number }) => React.createElement("div", { "data-stack": gap }, children),
       Field: ({ label, children }: { label?: React.ReactNode; children?: React.ReactNode }) => React.createElement("div", null, React.createElement("span", null, label), children),
       Section: ({ title, children }: { title: React.ReactNode; children?: React.ReactNode }) => React.createElement("section", { "data-section": String(title) }, children),

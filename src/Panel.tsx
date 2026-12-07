@@ -57,9 +57,10 @@ export function peopleCss(t: UITokens): string {
 :where(.${C.faces}) { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: 0.25rem; max-height: 14rem; overflow-y: auto; }
 :where(.${C.tile}) { position: relative; aspect-ratio: 1; }
 :where(.${C.tileImage}) { display: block; width: 100%; height: 100%; border-radius: 3px; object-fit: cover; border: 1px solid ${t.border}; }
-:where(.${C.tileRemove}) { position: absolute; top: 2px; right: 2px; width: 1rem; height: 1rem; line-height: 1rem; padding: 0; border-radius: 9999px; border: 0; cursor: pointer; background: ${t.surface0}; color: ${t.textPrimary}; font-size: 0.625rem; opacity: 0; }
-:where(.${C.tile}:hover .${C.tileRemove}), :where(.${C.tileRemove}:focus-visible) { opacity: 1; }
-:where(.${C.tileRemove}:hover) { background: ${t.labelRed}; color: ${t.white}; }
+:where(.${C.tile} .${C.tileRemove}) { position: absolute; top: 2px; right: 2px; opacity: 0; }
+.${C.tile} .${C.tileRemove} { background: ${t.surface0}; }
+.${C.tile} .${C.tileRemove}:hover { background: ${t.labelRed}; color: ${t.white}; }
+.${C.tile}:hover .${C.tileRemove}, .${C.tile} .${C.tileRemove}:focus-visible { opacity: 1; }
 `;
 }
 
@@ -236,9 +237,16 @@ export function PeoplePanel() {
                   return (
                     <div className={C.tile} key={`${f.photoId}:${f.index}`}>
                       {url && <img className={C.tileImage} src={url} alt="" />}
-                      <button className={C.tileRemove} title={TIPS.notThis} aria-label={TIPS.notThis} onClick={() => void run?.people.removeFace(f)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={C.tileRemove}
+                        title={TIPS.notThis}
+                        aria-label={TIPS.notThis}
+                        onClick={() => void run?.people.removeFace(f)}
+                      >
                         ✕
-                      </button>
+                      </Button>
                     </div>
                   );
                 })}

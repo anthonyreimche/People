@@ -1269,9 +1269,10 @@ function Ve(e) {
 :where(.${Y.faces}) { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: 0.25rem; max-height: 14rem; overflow-y: auto; }
 :where(.${Y.tile}) { position: relative; aspect-ratio: 1; }
 :where(.${Y.tileImage}) { display: block; width: 100%; height: 100%; border-radius: 3px; object-fit: cover; border: 1px solid ${e.border}; }
-:where(.${Y.tileRemove}) { position: absolute; top: 2px; right: 2px; width: 1rem; height: 1rem; line-height: 1rem; padding: 0; border-radius: 9999px; border: 0; cursor: pointer; background: ${e.surface0}; color: ${e.textPrimary}; font-size: 0.625rem; opacity: 0; }
-:where(.${Y.tile}:hover .${Y.tileRemove}), :where(.${Y.tileRemove}:focus-visible) { opacity: 1; }
-:where(.${Y.tileRemove}:hover) { background: ${e.labelRed}; color: ${e.white}; }
+:where(.${Y.tile} .${Y.tileRemove}) { position: absolute; top: 2px; right: 2px; opacity: 0; }
+.${Y.tile} .${Y.tileRemove} { background: ${e.surface0}; }
+.${Y.tile} .${Y.tileRemove}:hover { background: ${e.labelRed}; color: ${e.white}; }
+.${Y.tile}:hover .${Y.tileRemove}, .${Y.tile} .${Y.tileRemove}:focus-visible { opacity: 1; }
 `;
 }
 var Z = (e, t) => `${e} ${e === 1 ? t : `${t}s`}`, He = (e) => e.name ?? "Unnamed";
@@ -1384,15 +1385,17 @@ function Ue() {
 		full: !0,
 		onClick: () => (z().setState({ selected: [] }), K())
 	}, "Clear person filter"), O && /* @__PURE__ */ e.createElement(l, { title: `${He(O)}: ${Z(O.faces.length, "face")}` }, /* @__PURE__ */ e.createElement("div", { className: Y.faces }, O.faces.slice(0, 120).map((t) => {
-		let n = w ? Ce(w.people, t) : void 0;
+		let r = w ? Ce(w.people, t) : void 0;
 		return /* @__PURE__ */ e.createElement("div", {
 			className: Y.tile,
 			key: `${t.photoId}:${t.index}`
-		}, n && /* @__PURE__ */ e.createElement("img", {
+		}, r && /* @__PURE__ */ e.createElement("img", {
 			className: Y.tileImage,
-			src: n,
+			src: r,
 			alt: ""
-		}), /* @__PURE__ */ e.createElement("button", {
+		}), /* @__PURE__ */ e.createElement(n, {
+			variant: "ghost",
+			size: "icon",
 			className: Y.tileRemove,
 			title: X.notThis,
 			"aria-label": X.notThis,

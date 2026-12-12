@@ -29,10 +29,10 @@ describe("activate", () => {
     expect(manifest.id).toBe("people");
   });
 
-  it("is built for Safelight 3.2.10, which has the model download", () => {
-    expect(manifest.minAppVersion).toBe("3.2.10");
+  it("is built for Safelight 3.2.11, which has the model download and reads its translations", () => {
+    expect(manifest.minAppVersion).toBe("3.2.11");
     expect(manifest.license).toBe("GPL-3.0-or-later");
-    expect(manifest.version).toBe("1.1.0");
+    expect(manifest.version).toBe("1.2.0");
   });
 
   it("registers preferences for every taste, each with its usual choice", () => {

@@ -1,7 +1,7 @@
 {
   "name": "safelight-people",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "People extension for Safelight: find the faces in your photos, group the ones that look alike and name them as keywords, all on this computer.",
   "type": "module",
   "scripts": {

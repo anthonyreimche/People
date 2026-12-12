@@ -1,0 +1,122 @@
+{
+  "People": "Personen",
+  "Same-person threshold": "Schwellenwert für dieselbe Person",
+  "How alike two faces must look to be grouped. Lower groups more, and mixes people up more.": "Wie ähnlich sich zwei Gesichter sein müssen, um gruppiert zu werden. Niedriger gruppiert mehr und verwechselt Personen öfter.",
+  "Face confidence": "Gesichtserkennungssicherheit",
+  "How sure the finder must be that it is a face. Applies to photos scanned from now on.": "Wie sicher die Erkennung sein muss, dass es ein Gesicht ist. Gilt für ab jetzt gescannte Fotos.",
+  "Keyword for a name": "Stichwort für einen Namen",
+  "Hierarchical Keywording reads the plain name and files it in its own tree. Choose People|Name for tools that read the | as a path.": "Hierarchical Keywording liest den einfachen Namen und ordnet ihn in seinen eigenen Baum ein. Wählen Sie People|Name für Werkzeuge, die das | als Pfad lesen.",
+  "Name": "Name",
+  "People|Name": "People|Name",
+  "Keyword new faces that match a named person": "Neue Gesichter, die einer benannten Person entsprechen, mit Stichwort versehen",
+  "Scan photos as they are imported": "Fotos beim Importieren scannen",
+  "Mark photos with unnamed faces in the grid": "Fotos mit unbenannten Gesichtern im Raster markieren",
+  "Show unnamed people in at least this many photos": "Unbenannte Personen ab dieser Anzahl Fotos anzeigen",
+  "Scan for faces": "Nach Gesichtern scannen",
+  "Scan {count} photos for faces": "{count} Fotos nach Gesichtern scannen",
+  "Find the faces in the selected photos and group the ones that look alike. The first time, this downloads the two face models (about 10 MB) and keeps them. Everything is read on this computer.": "Findet die Gesichter in den ausgewählten Fotos und gruppiert die, die sich ähneln. Beim ersten Mal werden die beiden Gesichtsmodelle (etwa 10 MB) heruntergeladen und aufbewahrt. Alles wird auf diesem Computer gelesen.",
+  "Stop after the photo being read.": "Nach dem gerade gelesenen Foto anhalten.",
+  "Search the people by name.": "Personen nach Namen suchen.",
+  "Click to show this person's photos. Double-click to name them.": "Klicken, um die Fotos dieser Person anzuzeigen. Doppelklicken, um sie zu benennen.",
+  "Scan every photo the grid shows, in the open folder and with its filters on. Photos already scanned are skipped.": "Scannt jedes Foto, das das Raster zeigt, im geöffneten Ordner und mit seinen Filtern. Bereits gescannte Fotos werden übersprungen.",
+  "Take this name off: its keyword leaves their photos, and they go back to Unnamed, kept together.": "Diesen Namen entfernen: Sein Stichwort verschwindet von den Fotos, und die Person kommt zurück zu Unbenannt, weiterhin zusammengefasst.",
+  "Unnamed people in fewer photos than Preferences ▸ People ▸ Show unnamed people in at least this many photos are left out of the list.": "Unbenannte Personen auf weniger Fotos als unter Einstellungen ▸ Personen ▸ Unbenannte Personen ab dieser Anzahl Fotos anzeigen festgelegt werden nicht aufgeführt.",
+  "Show everyone: sets that preference to 1.": "Alle anzeigen: setzt diese Einstellung auf 1.",
+  "Merge this person into another: click the person they are the same as.": "Diese Person mit einer anderen zusammenführen: Klicken Sie auf die Person, die dieselbe ist.",
+  "Set this person aside: they leave the list and the grid marker.": "Diese Person zurückstellen: Sie verschwindet aus der Liste und von der Markierung im Raster.",
+  "Put this person back in the list.": "Diese Person wieder in die Liste aufnehmen.",
+  "Not this person: take this face out of the group.": "Nicht diese Person: dieses Gesicht aus der Gruppe nehmen.",
+  "Unnamed": "Unbenannt",
+  "Restore": "Wiederherstellen",
+  "Merge": "Zusammenführen",
+  "Remove name": "Namen entfernen",
+  "{count} people seen in fewer than {min} photos": {
+    "one": "{count} Person auf weniger als {min} Fotos",
+    "other": "{count} Personen auf weniger als {min} Fotos"
+  },
+  "Show them": "Anzeigen",
+  "Scan photos": "Fotos scannen",
+  "Scan {count} photos": {
+    "one": "{count} Foto scannen",
+    "other": "{count} Fotos scannen"
+  },
+  "Scan all shown": "Alle angezeigten scannen",
+  "Scan all {count} photos shown": {
+    "one": "{count} angezeigtes Foto scannen",
+    "other": "Alle {count} angezeigten Fotos scannen"
+  },
+  "Downloading the face models": "Gesichtsmodelle werden heruntergeladen",
+  "Reading faces": "Gesichter werden gelesen",
+  "{done} of {total} photos, {count} faces": {
+    "one": "{done} von {total} Fotos, {count} Gesicht",
+    "other": "{done} von {total} Fotos, {count} Gesichter"
+  },
+  "Cancel": "Abbrechen",
+  "No faces found.": "Keine Gesichter gefunden.",
+  "No faces yet.": "Noch keine Gesichter.",
+  "Search people…": "Personen suchen…",
+  "Search people": "Personen suchen",
+  "Cancel merge": "Zusammenführen abbrechen",
+  "Merge {name} into…": "{name} zusammenführen mit…",
+  "Set aside": "Zurückgestellt",
+  "Clear person filter": "Personenfilter löschen",
+  "{name}: {count} faces": {
+    "one": "{name}: {count} Gesicht",
+    "other": "{name}: {count} Gesichter"
+  },
+  "{count} faces without a name": {
+    "one": "Ein Gesicht ohne Namen",
+    "other": "{count} Gesichter ohne Namen"
+  },
+  "Forget all face data": "Alle Gesichtsdaten vergessen",
+  "People's faces and names will be deleted in this project now, and in any other project the next time it is opened, so they can't come back from there. This can't be undone; scanning the photos again finds the faces again.": "Die Gesichter und Namen von Personen werden jetzt in diesem Projekt gelöscht und in jedem anderen Projekt beim nächsten Öffnen, damit sie von dort nicht zurückkommen. Dies kann nicht rückgängig gemacht werden; ein erneuter Scan der Fotos findet die Gesichter wieder.",
+  "The keywords People wrote on photos can come off too. Keywords you added yourself stay.": "Die Stichwörter, die Personen auf Fotos geschrieben hat, können ebenfalls entfernt werden. Stichwörter, die Sie selbst hinzugefügt haben, bleiben erhalten.",
+  "Forget faces and keywords": "Gesichter und Stichwörter vergessen",
+  "Forget faces": "Gesichter vergessen",
+  "Face data": "Gesichtsdaten",
+  "Forget all face data…": "Alle Gesichtsdaten vergessen…",
+  "Delete the faces, pictures and descriptions kept with photos, and everyone named, merged or set aside. In this project they go now; in any other project they are ignored and deleted the next time it is opened. Your photos are untouched.": "Löscht die mit den Fotos gespeicherten Gesichter, Bilder und Beschreibungen sowie alle benannten, zusammengeführten oder zurückgestellten Personen. In diesem Projekt sofort; in jedem anderen Projekt werden sie ignoriert und beim nächsten Öffnen gelöscht. Ihre Fotos bleiben unverändert.",
+  "Forgot all face data and removed the People keywords.": "Alle Gesichtsdaten wurden vergessen und die Stichwörter von Personen entfernt.",
+  "Forgot all face data.": "Alle Gesichtsdaten wurden vergessen.",
+  "A face's picture couldn't be made.": "Das Bild eines Gesichts konnte nicht erstellt werden.",
+  "Downloading the face models (about 10 MB, once)": "Gesichtsmodelle werden heruntergeladen (etwa 10 MB, einmalig)",
+  "Reading faces in {count} photos": {
+    "one": "Gesichter in {count} Foto werden gelesen",
+    "other": "Gesichter in {count} Fotos werden gelesen"
+  },
+  "Reading faces: {done} of {total}, {count} faces found": {
+    "one": "Gesichter werden gelesen: {done} von {total}, {count} Gesicht gefunden",
+    "other": "Gesichter werden gelesen: {done} von {total}, {count} Gesichter gefunden"
+  },
+  "{count} photos": {
+    "one": "{count} Foto",
+    "other": "{count} Fotos"
+  },
+  "Stopped after {photos}: {count} faces found.": {
+    "one": "Nach {photos} angehalten: {count} Gesicht gefunden.",
+    "other": "Nach {photos} angehalten: {count} Gesichter gefunden."
+  },
+  "Read {photos}, {count} faces found.": {
+    "one": "{photos} gelesen, {count} Gesicht gefunden.",
+    "other": "{photos} gelesen, {count} Gesichter gefunden."
+  },
+  "{count} photos couldn't be read: {reason}": {
+    "one": "{count} Foto konnte nicht gelesen werden: {reason}",
+    "other": "{count} Fotos konnten nicht gelesen werden: {reason}"
+  },
+  "unknown reason": "unbekannter Grund",
+  "Those photos have been scanned already.": "Diese Fotos wurden bereits gescannt.",
+  "Read {photos}: {count} faces found.": {
+    "one": "{photos} gelesen: {count} Gesicht gefunden.",
+    "other": "{photos} gelesen: {count} Gesichter gefunden."
+  },
+  "Stopped.": "Angehalten.",
+  "The face models took too long to load.": "Das Laden der Gesichtsmodelle hat zu lange gedauert.",
+  "The face models wouldn't load: {reason}": "Die Gesichtsmodelle ließen sich nicht laden: {reason}",
+  "no answer": "keine Antwort",
+  "The face models' worker stopped: {reason}": "Der Prozess der Gesichtsmodelle wurde beendet: {reason}",
+  "unknown error": "unbekannter Fehler",
+  "Reading the photo's faces took too long and was stopped.": "Das Lesen der Gesichter im Foto hat zu lange gedauert und wurde abgebrochen.",
+  "The faces couldn't be read: {reason}": "Die Gesichter konnten nicht gelesen werden: {reason}",
+  "The face models were stopped.": "Die Gesichtsmodelle wurden beendet."
+}

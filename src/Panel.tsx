@@ -64,12 +64,10 @@ export function peopleCss(t: UITokens): string {
 `;
 }
 
-const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
-
-const labelOf = (v: PersonView) => v.name ?? "Unnamed";
-
 export function PeoplePanel() {
   const { Button, Text, TextInput, List, ListGroup, ProgressBar, Callout, Section, Badge } = api.ui;
+  const t = api.i18n.useT();
+  const labelOf = (v: PersonView) => v.name ?? t("Unnamed");
   const state = ui();
   const view = state((s) => s.view);
   const scanning = state((s) => s.scanning);
@@ -111,7 +109,7 @@ export function PeoplePanel() {
         key={v.key}
         label={naming && v.name === null ? "" : labelOf(v)}
         detail={v.photoIds.length}
-        title={TIPS.row}
+        title={t(TIPS.row)}
         leading={url ? <img className={C.face} src={url} alt="" /> : undefined}
         selected={selected.includes(v.key)}
         current={mergeFrom === v.key}
@@ -122,23 +120,23 @@ export function PeoplePanel() {
         onRename={(name) => void run?.people.name(v.key, name)}
         actions={
           v.ignored
-            ? [{ label: "Restore", title: TIPS.restore, onClick: () => void run?.people.restore(v.key) }]
+            ? [{ label: t("Restore"), title: t(TIPS.restore), onClick: () => void run?.people.restore(v.key) }]
             : [
-                { label: "Merge", icon: "⇄", title: TIPS.merge, onClick: () => state.setState({ mergeFrom: v.key }) },
-                ...(v.name !== null && v.person !== null ? [{ label: "Remove name", icon: "∅", title: TIPS.unname, onClick: () => void run?.people.unname(v.key) }] : []),
+                { label: t("Merge"), icon: "⇄", title: t(TIPS.merge), onClick: () => state.setState({ mergeFrom: v.key }) },
+                ...(v.name !== null && v.person !== null ? [{ label: t("Remove name"), icon: "∅", title: t(TIPS.unname), onClick: () => void run?.people.unname(v.key) }] : []),
               ]
         }
-        {...(!v.ignored && v.name === null ? { onRemove: () => void run?.people.ignore(v.key), removeLabel: TIPS.ignore } : {})}
+        {...(!v.ignored && v.name === null ? { onRemove: () => void run?.people.ignore(v.key), removeLabel: t(TIPS.ignore) } : {})}
       />
     );
   };
 
   const minPhotos = state((s) => s.prefs.minPhotos);
-  const hiddenText = `${view.hidden} ${view.hidden === 1 ? "person" : "people"} seen in fewer than ${plural(minPhotos, "photo")}`;
-  const hiddenTip = TIPS.hidden;
+  const hiddenText = t("{count} people seen in fewer than {min} photos", { count: view.hidden, min: minPhotos });
+  const hiddenTip = t(TIPS.hidden);
   const showHidden = (
-    <Button size="sm" full title={TIPS.showHidden} onClick={() => api.settings.set("minPhotos", 1)}>
-      Show them
+    <Button size="sm" full title={t(TIPS.showHidden)} onClick={() => api.settings.set("minPhotos", 1)}>
+      {t("Show them")}
     </Button>
   );
   const ignoredShown = matching(view.ignored);
@@ -151,31 +149,31 @@ export function PeoplePanel() {
         <Button
           full
           disabled={scanning || targets.length === 0}
-          title={TIPS.scan}
+          title={t(TIPS.scan)}
           onClick={() => void scanPhotos(targets.map((p) => p.id))}
         >
-          {targets.length === 0 ? "Scan photos" : `Scan ${plural(targets.length, "photo")}`}
+          {targets.length === 0 ? t("Scan photos") : t("Scan {count} photos", { count: targets.length })}
         </Button>
         <Button
           full
           size="sm"
           disabled={scanning || unscanned.length === 0}
-          title={TIPS.scanShown}
+          title={t(TIPS.scanShown)}
           onClick={() => void scanPhotos(unscanned.map((p) => p.id))}
         >
-          {unscanned.length === 0 ? "Scan all shown" : `Scan all ${plural(unscanned.length, "photo")} shown`}
+          {unscanned.length === 0 ? t("Scan all shown") : t("Scan all {count} photos shown", { count: unscanned.length })}
         </Button>
         {scanning && (
           <div className={C.progress}>
             <ProgressBar
               value={download !== null ? download : total ? done / total : 0}
-              label={download !== null ? "Downloading the face models" : "Reading faces"}
+              label={download !== null ? t("Downloading the face models") : t("Reading faces")}
             />
             <Text tone="muted">
-              {download !== null ? "Downloading the face models" : `${done} of ${total} photos, ${plural(found, "face")}`}
+              {download !== null ? t("Downloading the face models") : t("{done} of {total} photos, {count} faces", { done, total, count: found })}
             </Text>
-            <Button size="sm" full title={TIPS.cancel} onClick={cancelScan}>
-              Cancel
+            <Button size="sm" full title={t(TIPS.cancel)} onClick={cancelScan}>
+              {t("Cancel")}
             </Button>
           </div>
         )}
@@ -185,33 +183,33 @@ export function PeoplePanel() {
       {rows.length === 0 ? (
         <div className={C.scan}>
           <Text tone="muted" title={hiddenTip}>
-            {view.hidden > 0 ? hiddenText : view.scannedPhotos > 0 ? "No faces found." : "No faces yet."}
+            {view.hidden > 0 ? hiddenText : view.scannedPhotos > 0 ? t("No faces found.") : t("No faces yet.")}
           </Text>
           {view.hidden > 0 && showHidden}
         </div>
       ) : (
         <>
-          <TextInput value={search} onChange={(v: string) => state.setState({ search: v })} placeholder="Search people…" aria-label="Search people" title={TIPS.search} />
+          <TextInput value={search} onChange={(v: string) => state.setState({ search: v })} placeholder={t("Search people…")} aria-label={t("Search people")} title={t(TIPS.search)} />
           {merging && (
             <div className={C.chips}>
-              <Badge tone="accent" onRemove={() => state.setState({ mergeFrom: null })} removeLabel="Cancel merge">
-                {`Merge ${labelOf(merging)} into…`}
+              <Badge tone="accent" onRemove={() => state.setState({ mergeFrom: null })} removeLabel={t("Cancel merge")}>
+                {t("Merge {name} into…", { name: labelOf(merging) })}
               </Badge>
             </div>
           )}
-          <List ariaLabel="People">
+          <List ariaLabel={t("People")}>
             {namedShown.length > 0 && (
-              <ListGroup title="People" count={namedShown.length}>
+              <ListGroup title={t("People")} count={namedShown.length}>
                 {namedShown.map(row)}
               </ListGroup>
             )}
             {unnamedShown.length > 0 && (
-              <ListGroup title="Unnamed" count={unnamedShown.length}>
+              <ListGroup title={t("Unnamed")} count={unnamedShown.length}>
                 {unnamedShown.map(row)}
               </ListGroup>
             )}
             {ignoredShown.length > 0 && (
-              <ListGroup title="Set aside" count={ignoredShown.length} defaultOpen={false}>
+              <ListGroup title={t("Set aside")} count={ignoredShown.length} defaultOpen={false}>
                 {ignoredShown.map(row)}
               </ListGroup>
             )}
@@ -226,11 +224,11 @@ export function PeoplePanel() {
           )}
           {selected.length > 0 && (
             <Button size="sm" full onClick={() => (ui().setState({ selected: [] }), applyFilter())}>
-              Clear person filter
+              {t("Clear person filter")}
             </Button>
           )}
           {focused && (
-            <Section title={`${labelOf(focused)}: ${plural(focused.faces.length, "face")}`}>
+            <Section title={t("{name}: {count} faces", { name: labelOf(focused), count: focused.faces.length })}>
               <div className={C.faces}>
                 {focused.faces.slice(0, 120).map((f) => {
                   const url = run ? pictureUrl(run.people, f) : undefined;
@@ -241,8 +239,8 @@ export function PeoplePanel() {
                         variant="ghost"
                         size="icon"
                         className={C.tileRemove}
-                        title={TIPS.notThis}
-                        aria-label={TIPS.notThis}
+                        title={t(TIPS.notThis)}
+                        aria-label={t(TIPS.notThis)}
                         onClick={() => void run?.people.removeFace(f)}
                       >
                         ✕

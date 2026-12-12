@@ -50,6 +50,10 @@ In Preferences ▸ Extensions ▸ People:
 
 Both are from OpenCV Zoo, downloaded from a fixed commit and checked against their SHA-256 each time they are read. See `THIRD-PARTY-NOTICES.md`.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the panel, the grid marker, Preferences ▸ People and People's notices follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit, and the keyword root `People` stays as it is, because it is written on your photos.
+
 ## Credits and licence
 
 GPL-3.0-or-later. See `LICENSE`. The models are from the OpenCV Zoo project (https://github.com/opencv/opencv_zoo), and the runtime is ONNX Runtime Web from Microsoft.

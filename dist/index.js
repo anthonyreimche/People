@@ -107,39 +107,39 @@ async function h(e, t, n, r) {
 	}
 	return e;
 }
-function ee(e, t, n = f) {
+function g(e, t, n = f) {
 	return m([], e, t, n);
 }
 //#endregion
 //#region src/faces/pipeline.ts
-var g = {
+var _ = {
 	minScore: .8,
 	minFacePx: 32,
 	edges: [1600, 640],
 	maxFaces: 64
-}, _ = "https://github.com/opencv/opencv_zoo/raw/48b10fa505aeb51fbd127fc60a5c660040e823b7/models", v = {
+}, v = "https://github.com/opencv/opencv_zoo/raw/48b10fa505aeb51fbd127fc60a5c660040e823b7/models", y = {
 	name: "face_detection_yunet_2026may.onnx",
-	url: `${_}/face_detection_yunet/face_detection_yunet_2026may.onnx`,
+	url: `${v}/face_detection_yunet/face_detection_yunet_2026may.onnx`,
 	sha256: "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0",
 	bytes: 229738
-}, y = {
+}, b = {
 	name: "face_recognition_sface_2021dec_int8.onnx",
-	url: `${_}/face_recognition_sface/face_recognition_sface_2021dec_int8.onnx`,
+	url: `${v}/face_recognition_sface/face_recognition_sface_2021dec_int8.onnx`,
 	sha256: "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a",
 	bytes: 9896933
-}, b = "yunet-2026may+sface-2021dec-int8";
+}, ee = "yunet-2026may+sface-2021dec-int8";
 function te(e) {
 	return {
-		detector: e.cachedFile(v),
-		recognizer: e.cachedFile(y)
+		detector: e.cachedFile(y),
+		recognizer: e.cachedFile(b)
 	};
 }
 async function x(e) {
 	return (await Promise.all([e.detector.status(), e.recognizer.status()])).every((e) => e === "ready");
 }
-async function S(e, t, n) {
-	let r = (v.bytes ?? 0) + (y.bytes ?? 0), i = 0;
-	for (let [a, o] of [[e.detector, v], [e.recognizer, y]]) {
+async function ne(e, t, n) {
+	let r = (y.bytes ?? 0) + (b.bytes ?? 0), i = 0;
+	for (let [a, o] of [[e.detector, y], [e.recognizer, b]]) {
 		if (await a.status() === "ready") {
 			i += o.bytes ?? 0, t(r ? i / r : 0);
 			continue;
@@ -154,17 +154,17 @@ async function S(e, t, n) {
 }
 //#endregion
 //#region src/data/photo-faces.ts
-var C = "faces", w = [
+var S = "faces", C = [
 	80,
 	80,
 	76,
 	50
-], T = 14;
-function E(e) {
+], re = 14;
+function w(e) {
 	let t = new TextEncoder().encode(e.model), n = new TextEncoder().encode(e.epoch), r = 6 + t.length + 2 + n.length + 12;
 	for (let t of e.faces) r += 68 + t.picture.length + 512;
 	let i = new Uint8Array(r), a = new DataView(i.buffer), o = 0;
-	for (let e of w) i[o++] = e;
+	for (let e of C) i[o++] = e;
 	a.setUint16(o, t.length, !0), o += 2, i.set(t, o), o += t.length, a.setUint16(o, n.length, !0), o += 2, i.set(n, o), o += n.length, a.setUint32(o, e.width, !0), a.setUint32(o + 4, e.height, !0), a.setUint32(o + 8, e.faces.length, !0), o += 12;
 	for (let t of e.faces) {
 		for (let e of [...t.box, ...t.landmarks]) a.setFloat32(o, e, !0), o += 4;
@@ -173,8 +173,8 @@ function E(e) {
 	}
 	return i;
 }
-function ne(e) {
-	if (!e || e.length < 20 || w.some((t, n) => e[n] !== t)) return null;
+function T(e) {
+	if (!e || e.length < 20 || C.some((t, n) => e[n] !== t)) return null;
 	let t = new DataView(e.buffer, e.byteOffset, e.byteLength), n = t.getUint16(4, !0), r = 6;
 	if (e.length < r + n + 14) return null;
 	let i = new TextDecoder().decode(e.subarray(r, r + n));
@@ -189,7 +189,7 @@ function ne(e) {
 	for (let n = 0; n < l; n++) {
 		if (e.length < r + 56 + 12) return null;
 		let n = [];
-		for (let e = 0; e < T; e++) n.push(t.getFloat32(r + e * 4, !0));
+		for (let e = 0; e < re; e++) n.push(t.getFloat32(r + e * 4, !0));
 		r += 56;
 		let i = t.getFloat32(r, !0), a = t.getUint32(r + 4, !0), o = t.getUint32(r + 8, !0);
 		if (r += 12, e.length < r + o + 512) return null;
@@ -222,7 +222,7 @@ function ne(e) {
 }
 //#endregion
 //#region src/prefs.ts
-var D = {
+var E = {
 	threshold: r,
 	keywordForm: "plain",
 	scanOnImport: !1,
@@ -230,13 +230,13 @@ var D = {
 	autoTag: !0,
 	minPhotos: 2,
 	minScore: .8
-}, O = "People", k = [
+}, D = "People", O = [
 	{
 		key: "threshold",
 		label: "Same-person threshold",
 		hint: "How alike two faces must look to be grouped. Lower groups more, and mixes people up more.",
 		type: "number",
-		default: D.threshold,
+		default: E.threshold,
 		min: .2,
 		max: .7,
 		step: .01
@@ -246,7 +246,7 @@ var D = {
 		label: "Face confidence",
 		hint: "How sure the finder must be that it is a face. Applies to photos scanned from now on.",
 		type: "number",
-		default: D.minScore,
+		default: E.minScore,
 		min: .5,
 		max: .95,
 		step: .01
@@ -256,45 +256,45 @@ var D = {
 		label: "Keyword for a name",
 		hint: "Hierarchical Keywording reads the plain name and files it in its own tree. Choose People|Name for tools that read the | as a path.",
 		type: "select",
-		default: D.keywordForm,
+		default: E.keywordForm,
 		options: [{
 			value: "plain",
 			label: "Name"
 		}, {
 			value: "hierarchical",
-			label: `${O}|Name`
+			label: `${D}|Name`
 		}]
 	},
 	{
 		key: "autoTag",
 		label: "Keyword new faces that match a named person",
 		type: "boolean",
-		default: D.autoTag
+		default: E.autoTag
 	},
 	{
 		key: "scanOnImport",
 		label: "Scan photos as they are imported",
 		type: "boolean",
-		default: D.scanOnImport
+		default: E.scanOnImport
 	},
 	{
 		key: "badge",
 		label: "Mark photos with unnamed faces in the grid",
 		type: "boolean",
-		default: D.badge
+		default: E.badge
 	},
 	{
 		key: "minPhotos",
 		label: "Show unnamed people in at least this many photos",
 		type: "number",
-		default: D.minPhotos,
+		default: E.minPhotos,
 		min: 1,
 		max: 20,
 		step: 1
 	}
 ];
-function A(e) {
-	let t = D, n = (n, r, i) => {
+function k(e) {
+	let t = E, n = (n, r, i) => {
 		let a = e(n, t[n]);
 		return typeof a == "number" && Number.isFinite(a) ? Math.min(i, Math.max(r, a)) : t[n];
 	}, r = e("keywordForm", t.keywordForm);
@@ -308,21 +308,21 @@ function A(e) {
 		minPhotos: Math.round(n("minPhotos", 1, 20))
 	};
 }
-function j(e, t) {
+function A(e, t) {
 	let n = e.trim().replace(/\s*\|\s*/g, " ");
-	return t === "plain" ? n : `${O}|${n}`;
+	return t === "plain" ? n : `${D}|${n}`;
 }
 //#endregion
 //#region src/table.ts
-var re = {
+var ie = {
 	next: 1,
 	epoch: "",
 	written: {},
 	people: []
-}, M = () => crypto.randomUUID(), N = "people";
-function ie(e) {
+}, j = () => crypto.randomUUID(), M = "people";
+function N(e) {
 	if (typeof e != "object" || !e) return {
-		...re,
+		...ie,
 		people: []
 	};
 	let { next: t, people: n, epoch: r, written: i } = e, a = [];
@@ -340,7 +340,7 @@ function ie(e) {
 	return {
 		next: typeof t == "number" && t > o ? Math.floor(t) : o + 1,
 		epoch: typeof r == "string" ? r : "",
-		written: oe(i),
+		written: R(i),
 		people: a
 	};
 }
@@ -373,11 +373,11 @@ function I(e, t) {
 		people: e.people.filter((e) => e.id !== t)
 	};
 }
-function ae(e, t) {
+function L(e, t) {
 	let n = t.trim().toLowerCase();
 	return e.people.find((e) => e.name !== null && e.name.toLowerCase() === n);
 }
-function oe(e) {
+function R(e) {
 	let t = {};
 	if (typeof e != "object" || !e || Array.isArray(e)) return t;
 	for (let [n, r] of Object.entries(e)) {
@@ -389,14 +389,14 @@ function oe(e) {
 }
 //#endregion
 //#region src/people.ts
-var se = {
+var ae = {
 	named: [],
 	unnamed: [],
 	ignored: [],
 	hidden: 0,
 	unnamedFaces: /* @__PURE__ */ new Map(),
 	scannedPhotos: 0
-}, ce = 8, le = 5, ue = ":", de = (e) => `${e.photoId}${ue}${e.index}`, L = (e) => [...new Set(e)], fe = class {
+}, oe = 8, se = 5, ce = ":", le = (e) => `${e.photoId}${ce}${e.index}`, z = (e) => [...new Set(e)], ue = class {
 	host;
 	engine;
 	changed;
@@ -408,15 +408,15 @@ var se = {
 	auto = null;
 	scanning = !1;
 	generation = 0;
-	view = se;
-	constructor(e, t, n = () => void 0, r = f, i = (e, t) => ee(e, t, r)) {
+	view = ae;
+	constructor(e, t, n = () => void 0, r = f, i = (e, t) => g(e, t, r)) {
 		this.host = e, this.engine = t, this.changed = n, this.pacing = r, this.cluster = i, this.table = this.withEpoch(e.loadTable());
 	}
 	withEpoch(e) {
 		if (e.epoch) return e;
 		let t = {
 			...e,
-			epoch: M()
+			epoch: j()
 		};
 		return this.host.saveTable(t), t;
 	}
@@ -428,9 +428,9 @@ var se = {
 		let e = this.host.photoIds().filter((e) => !this.checked.has(e));
 		for (let t of e) this.checked.add(t);
 		let t = 0;
-		await Promise.all(Array.from({ length: Math.min(ce, e.length) }, async () => {
+		await Promise.all(Array.from({ length: Math.min(oe, e.length) }, async () => {
 			for (; t < e.length;) {
-				let n = e[t++], r = ne(await this.host.readData(n).catch(() => null));
+				let n = e[t++], r = T(await this.host.readData(n).catch(() => null));
 				r && (r.epoch === this.table.epoch ? r.model === "yunet-2026may+sface-2021dec-int8" && this.photos.set(n, r) : this.host.writeData(n, null));
 			}
 		})), await this.regroup();
@@ -454,11 +454,11 @@ var se = {
 			faces: 0,
 			firstError: null,
 			cancelled: !1
-		}, r = L(e).filter((e) => {
+		}, r = z(e).filter((e) => {
 			let t = this.photos.has(e);
 			return t && n.alreadyScanned++, !t;
 		}), i = [], a = this.host.prefs(), o = {
-			...g,
+			..._,
 			minScore: a.minScore
 		}, s = (e) => {
 			n.failed++, n.firstError ??= e instanceof Error ? e.message : String(e);
@@ -482,7 +482,7 @@ var se = {
 					done: a + 1,
 					total: r.length,
 					faces: n.faces
-				}), (a + 1) % le === 0 && i.length && await this.integrate(i.splice(0));
+				}), (a + 1) % se === 0 && i.length && await this.integrate(i.splice(0));
 			}
 			i.length ? await this.integrate(i.splice(0)) : await this.refreshView();
 		} catch (e) {
@@ -508,7 +508,7 @@ var se = {
 			embedding: e.embedding
 		});
 		let s = {
-			model: b,
+			model: ee,
 			epoch: this.table.epoch,
 			width: i,
 			height: a,
@@ -533,9 +533,9 @@ var se = {
 				e === null ? n.push(a) : i.set(e, [...i.get(e) ?? [], a]);
 			}
 			for (let [e, t] of i) {
-				let n = this.table.people.find((t) => t.id === e)?.name, r = L(t.map((e) => e.photoId));
+				let n = this.table.people.find((t) => t.id === e)?.name, r = z(t.map((e) => e.photoId));
 				await this.undoable(`keywording of ${t.length === 1 ? "a new face" : `${t.length} new faces`} as “${n ?? "someone"}”`, r, async () => {
-					this.pin(t, e), n && await this.write(r, j(n, this.formOf(e)));
+					this.pin(t, e), n && await this.write(r, A(n, this.formOf(e)));
 				});
 			}
 		} else n.push(...e);
@@ -568,7 +568,7 @@ var se = {
 	}
 	persist(e) {
 		let t = this.photos.get(e);
-		t && (this.host.loadTable().epoch === t.epoch ? this.host.writeData(e, E(t)) : this.photos.delete(e));
+		t && (this.host.loadTable().epoch === t.epoch ? this.host.writeData(e, w(t)) : this.photos.delete(e));
 	}
 	async write(e, t) {
 		let n = new Set(this.host.photosWith([t])), r = e.filter((e) => !n.has(e));
@@ -662,7 +662,7 @@ var se = {
 				keyword: this.keywordOf(n, t),
 				ignored: r,
 				faces: a,
-				photoIds: L(a.map((e) => e.photoId))
+				photoIds: z(a.map((e) => e.photoId))
 			};
 		}, u = [], d = [], f = [];
 		for (let e of this.table.people) {
@@ -673,7 +673,7 @@ var se = {
 		}
 		let p = 0;
 		for (let e of s) {
-			let n = [...e.faces].sort((e, t) => c(t) - c(e))[0], r = l(`a${ue}${de(n)}`, null, null, !1, e.faces);
+			let n = [...e.faces].sort((e, t) => c(t) - c(e))[0], r = l(`a${ce}${le(n)}`, null, null, !1, e.faces);
 			r.photoIds.length >= t.minPhotos ? d.push(r) : p++;
 		}
 		let m = /* @__PURE__ */ new Map();
@@ -698,18 +698,18 @@ var se = {
 		return this.table.people.find((t) => t.id === e)?.form ?? this.host.prefs().keywordForm;
 	}
 	keywordOf(e, t) {
-		return e ? j(e, this.formOf(t)) : null;
+		return e ? A(e, this.formOf(t)) : null;
 	}
 	async name(e, t) {
 		if (await this.stale()) return;
 		let n = this.find(e), r = t.trim();
 		if (!n || !r || n.name === r) return;
-		let i = ae(this.table, r);
+		let i = L(this.table, r);
 		if (i && i.id !== n.person) {
 			let t = this.view.named.find((e) => e.person === i.id);
 			if (t) return this.merge(e, t.key);
 		}
-		let a = n.keyword, o = i?.form ?? this.host.prefs().keywordForm, s = j(r, o), c = n.name === null ? `naming of “${r}”` : `rename of “${n.name}” to “${r}”`;
+		let a = n.keyword, o = i?.form ?? this.host.prefs().keywordForm, s = A(r, o), c = n.name === null ? `naming of “${r}”` : `rename of “${n.name}” to “${r}”`;
 		await this.undoable(c, n.photoIds, async () => {
 			if (i && i.id !== n.person) this.pin(n.faces, i.id);
 			else if (n.person === null) {
@@ -742,11 +742,11 @@ var se = {
 			for (let [e, n] of Object.entries(t)) await this.host.removeKeywords(n, [e]);
 		}), this.saveTable({
 			next: Math.max(this.table.next, this.host.loadTable().next),
-			epoch: M(),
+			epoch: j(),
 			written: e.keywords ? {} : t,
 			people: []
 		});
-		for (let e of L([...this.host.photoIds(), ...this.photos.keys()])) this.host.writeData(e, null);
+		for (let e of z([...this.host.photoIds(), ...this.photos.keys()])) this.host.writeData(e, null);
 		this.photos.clear(), this.checked.clear(), await this.regroup();
 	}
 	async merge(e, t) {
@@ -754,7 +754,7 @@ var se = {
 		let n = this.find(e), r = this.find(t);
 		if (!n || !r || n.key === r.key) return;
 		let i = `merge of “${n.name ?? "an unnamed person"}” into “${r.name ?? "an unnamed person"}”`;
-		await this.undoable(i, L([...n.photoIds, ...r.photoIds]), async () => {
+		await this.undoable(i, z([...n.photoIds, ...r.photoIds]), async () => {
 			let e = this.table, t = r.person ?? n.person, i = r.name ?? n.name;
 			if (t === null) {
 				let n = P(e, {
@@ -767,9 +767,9 @@ var se = {
 			e = F(e, t, { ignored: !1 });
 			for (let i of [n, r]) i.person !== null && i.person !== t && (e = I(e, i.person));
 			this.saveTable(e), this.pin([...n.faces, ...r.faces], t);
-			let a = e.people.find((e) => e.id === t), o = i ? j(i, a?.form ?? this.host.prefs().keywordForm) : null;
+			let a = e.people.find((e) => e.id === t), o = i ? A(i, a?.form ?? this.host.prefs().keywordForm) : null;
 			for (let e of [n, r]) e.keyword && e.keyword !== o && await this.takeOff(e.photoIds, [e.keyword]);
-			o && await this.write(L([...n.photoIds, ...r.photoIds]), o);
+			o && await this.write(z([...n.photoIds, ...r.photoIds]), o);
 		}), await this.refreshView();
 	}
 	async removeFace(e) {
@@ -817,9 +817,9 @@ var se = {
 	dispose() {
 		this.engine.dispose();
 	}
-}, pe = () => ({
-	view: se,
-	prefs: D,
+}, de = () => ({
+	view: ae,
+	prefs: E,
 	scanning: !1,
 	done: 0,
 	total: 0,
@@ -831,26 +831,26 @@ var se = {
 	mergeFrom: null,
 	renaming: null,
 	search: ""
-}), R = null;
-function z() {
-	return R ??= t.stores.create()(pe), R;
+}), B = null;
+function V() {
+	return B ??= t.stores.create()(de), B;
 }
-function me() {
-	R = null;
+function fe() {
+	B = null;
 }
 //#endregion
 //#region src/Badge.tsx
-function he({ photo: n }) {
-	let r = z()((e) => e.prefs.badge), i = z()((e) => e.view.unnamedFaces.get(n.id) ?? 0);
-	return !r || i === 0 ? null : /* @__PURE__ */ e.createElement(t.components.ThumbnailBadge, { title: `${i === 1 ? "A face" : `${i} faces`} without a name` }, `☺ ${i}`);
+function pe({ photo: n }) {
+	let r = V()((e) => e.prefs.badge), i = V()((e) => e.view.unnamedFaces.get(n.id) ?? 0), a = t.i18n.useT();
+	return !r || i === 0 ? null : /* @__PURE__ */ e.createElement(t.components.ThumbnailBadge, { title: a("{count} faces without a name", { count: i }) }, `☺ ${i}`);
 }
 //#endregion
 //#region src/filter.ts
-var ge = "people.person";
-function _e(e, t) {
+var me = "people.person";
+function he(e, t) {
 	let n = e.keywords.length > 0 || e.photoIds.size > 0;
 	return {
-		id: ge,
+		id: me,
 		test: (t) => !n || e.photoIds.has(t.id) || e.keywords.some((e) => t.keywords.includes(e)),
 		reads: n && e.keywords.length ? ["keywords"] : [],
 		onClear: t
@@ -858,88 +858,90 @@ function _e(e, t) {
 }
 //#endregion
 //#region src/actions.ts
-var B = null, V = null, H = /* @__PURE__ */ new Map();
-function ve(e) {
-	B = e;
+var H = null, U = null, W = /* @__PURE__ */ new Map();
+function ge(e) {
+	H = e;
 }
-function ye() {
-	V?.abort(), V = null, B = null, be();
+function _e() {
+	U?.abort(), U = null, H = null, ve();
 }
-function be() {
-	for (let e of H.values()) URL.revokeObjectURL(e);
-	H.clear();
+function ve() {
+	for (let e of W.values()) URL.revokeObjectURL(e);
+	W.clear();
 }
-async function xe(e) {
-	let n = B;
+async function ye(e) {
+	let n = H;
 	if (n) try {
-		await n.people.forgetAll({ keywords: e }), be(), z().setState({
+		await n.people.forgetAll({ keywords: e }), ve(), V().setState({
 			selected: [],
 			focus: null,
 			mergeFrom: null,
 			error: null
-		}), t.ui.notify({
-			message: e ? "Forgot all face data and removed the People keywords." : "Forgot all face data.",
+		});
+		let { t: r } = t.i18n;
+		t.ui.notify({
+			message: r(e ? "Forgot all face data and removed the People keywords." : "Forgot all face data."),
 			tone: "success"
 		});
 	} catch (e) {
 		t.ui.notify({
-			message: U(e),
+			message: xe(e),
 			tone: "error"
 		});
 	}
 }
-function Se() {
-	return B;
+function be() {
+	return H;
 }
-var U = (e) => e instanceof Error ? e.message : String(e), W = (e, t, n = `${t}s`) => `${e} ${e === 1 ? t : n}`;
-function Ce(e, t) {
-	let n = `${t.photoId}:${t.index}`, r = H.get(n);
+var xe = (e) => e instanceof Error ? e.message : String(e);
+function Se(e, t) {
+	let n = `${t.photoId}:${t.index}`, r = W.get(n);
 	if (r) return r;
 	let i = e.face(t);
 	if (!i || i.picture.length === 0) return;
 	let a = URL.createObjectURL(new Blob([i.picture.slice()], { type: "image/jpeg" }));
-	return H.set(n, a), a;
+	return W.set(n, a), a;
 }
-async function we(e, t) {
-	let n = new OffscreenCanvas(t, t), r = n.getContext("2d");
-	if (!r) throw Error("A face's picture couldn't be made.");
-	r.putImageData(new ImageData(new Uint8ClampedArray(e), t, t), 0, 0);
-	let i = await n.convertToBlob({
+async function Ce(e, n) {
+	let r = new OffscreenCanvas(n, n), i = r.getContext("2d");
+	if (!i) throw Error(t.i18n.t("A face's picture couldn't be made."));
+	i.putImageData(new ImageData(new Uint8ClampedArray(e), n, n), 0, 0);
+	let a = await r.convertToBlob({
 		type: "image/jpeg",
 		quality: .85
 	});
-	return new Uint8Array(await i.arrayBuffer());
+	return new Uint8Array(await a.arrayBuffer());
 }
 async function G(e) {
-	let n = B, r = z();
+	let n = H, r = V();
 	if (!n || r.getState().scanning || e.length === 0) return;
 	let i = new AbortController();
-	V = i, r.setState({
+	U = i, r.setState({
 		scanning: !0,
 		done: 0,
 		total: e.length,
 		faces: 0,
 		error: null
 	});
-	let a = null, o = {
-		label: "Cancel",
+	let a = null, { t: o } = t.i18n, s = {
+		label: o("Cancel"),
 		run: () => i.abort()
 	};
 	try {
 		a = t.ui.notify({
-			message: "Reading faces",
+			message: o("Reading faces"),
 			progress: 0,
-			action: o
+			action: s
 		}), await x(n.models) || (r.setState({ download: 0 }), a.update({
-			message: "Downloading the face models (about 10 MB, once)",
+			message: o("Downloading the face models (about 10 MB, once)"),
 			progress: 0
-		}), await S(n.models, (e) => {
+		}), await ne(n.models, (e) => {
 			r.setState({ download: e }), a?.update({ progress: e });
 		}, i.signal), r.setState({ download: null })), a.update({
-			message: `Reading faces in ${W(e.length, "photo")}`,
+			message: o("Reading faces in {count} photos", { count: e.length }),
 			progress: 0
 		});
-		let s = await n.people.scan(e, {
+		let c = await n.people.scan(e, {
 			signal: i.signal,
 			onProgress: (e) => {
 				r.setState({
@@ -947,25 +949,41 @@ async function G(e) {
 					total: e.total,
 					faces: e.faces
 				}), a?.update({
-					message: `Reading faces: ${e.done} of ${e.total}, ${W(e.faces, "face")} found`,
+					message: o("Reading faces: {done} of {total}, {count} faces found", {
+						done: e.done,
+						total: e.total,
+						count: e.faces
+					}),
 					progress: e.done / e.total
 				});
 			}
-		}), c = s.cancelled ? `Stopped after ${W(s.scanned, "photo")}: ${W(s.faces, "face")} found.` : s.failed > 0 ? `Read ${W(s.scanned, "photo")}, ${W(s.faces, "face")} found. ${W(s.failed, "photo")} couldn't be read: ${s.firstError ?? "unknown reason"}` : s.scanned === 0 ? "Those photos have been scanned already." : `Read ${W(s.scanned, "photo")}: ${W(s.faces, "face")} found.`;
+		}), l = o("{count} photos", { count: c.scanned }), u = c.cancelled ? o("Stopped after {photos}: {count} faces found.", {
+			photos: l,
+			count: c.faces
+		}) : c.failed > 0 ? [o("Read {photos}, {count} faces found.", {
+			photos: l,
+			count: c.faces
+		}), o("{count} photos couldn't be read: {reason}", {
+			count: c.failed,
+			reason: c.firstError ?? o("unknown reason")
+		})].join(" ") : c.scanned === 0 ? o("Those photos have been scanned already.") : o("Read {photos}: {count} faces found.", {
+			photos: l,
+			count: c.faces
+		});
 		a.update({
-			message: c,
-			tone: s.failed > 0 ? "warning" : "success",
+			message: u,
+			tone: c.failed > 0 ? "warning" : "success",
 			progress: null,
 			action: null
 		});
 	} catch (e) {
 		i.signal.aborted ? a?.update({
-			message: "Stopped.",
+			message: o("Stopped."),
 			tone: "info",
 			progress: null,
 			action: null
-		}) : (r.setState({ error: U(e) }), a?.update({
-			message: U(e),
+		}) : (r.setState({ error: xe(e) }), a?.update({
+			message: xe(e),
 			tone: "error",
 			progress: null,
 			action: null
@@ -974,69 +992,69 @@ async function G(e) {
 		r.setState({
 			scanning: !1,
 			download: null
-		}), V === i && (V = null);
+		}), U === i && (U = null);
 	}
 }
-function Te() {
-	V?.abort();
+function we() {
+	U?.abort();
 }
 function K() {
-	let { selected: e, view: n } = z().getState(), r = [
+	let { selected: e, view: n } = V().getState(), r = [
 		...n.named,
 		...n.unnamed,
 		...n.ignored
 	].filter((t) => e.includes(t.key)), i = r.flatMap((e) => e.keyword ? [e.keyword] : []), a = new Set(r.filter((e) => e.keyword === null).flatMap((e) => e.photoIds));
-	t.registerGridFilter(_e({
+	t.registerGridFilter(he({
 		keywords: i,
 		photoIds: a
-	}, Ee));
+	}, Te));
 }
-function Ee() {
-	z().setState({ selected: [] }), K();
+function Te() {
+	V().setState({ selected: [] }), K();
 }
-function De(e) {
-	let { selected: t } = z().getState();
-	z().setState({
+function Ee(e) {
+	let { selected: t } = V().getState();
+	V().setState({
 		selected: t.includes(e) ? t.filter((t) => t !== e) : [...t, e],
 		focus: e
 	}), K();
 }
 //#endregion
 //#region src/ForgetSettings.tsx
-var Oe = {
+var De = {
 	open: "Delete the faces, pictures and descriptions kept with photos, and everyone named, merged or set aside. In this project they go now; in any other project they are ignored and deleted the next time it is opened. Your photos are untouched.",
 	keywords: "Also take the People keywords off the photos they were written on. Keywords you added yourself stay."
 };
-async function ke() {
-	let e = await t.ui.choiceDialog({
-		title: "Forget all face data",
+async function Oe() {
+	let { t: e } = t.i18n, n = await t.ui.choiceDialog({
+		title: e("Forget all face data"),
 		message: [
-			"People's faces and names will be deleted in this project now, and in any other project the next time it is opened, so they can't come back from there. This can't be undone; scanning the photos again finds the faces again.",
+			e("People's faces and names will be deleted in this project now, and in any other project the next time it is opened, so they can't come back from there. This can't be undone; scanning the photos again finds the faces again."),
 			"",
-			"The keywords People wrote on photos can come off too. Keywords you added yourself stay."
+			e("The keywords People wrote on photos can come off too. Keywords you added yourself stay.")
 		].join("\n"),
 		choices: [{
 			value: "faces-and-keywords",
-			label: "Forget faces and keywords",
+			label: e("Forget faces and keywords"),
 			danger: !0
 		}, {
 			value: "faces",
-			label: "Forget faces",
+			label: e("Forget faces"),
 			danger: !0
 		}]
 	});
-	e && await xe(e === "faces-and-keywords");
+	n && await ye(n === "faces-and-keywords");
 }
-function Ae() {
-	let { Button: n, Field: r, NumberInput: i, Section: a, Select: o, Toggle: s } = t.ui, [, c] = e.useReducer((e) => e + 1, 0);
+function ke() {
+	let { Button: n, Field: r, NumberInput: i, Section: a, Select: o, Toggle: s } = t.ui, [, c] = e.useReducer((e) => e + 1, 0), l = t.i18n.useT();
 	e.useEffect(() => t.settings.onChange(() => c()), []);
-	let l = (n) => {
+	let u = (n) => {
 		let r = (e) => t.settings.set(n.key, e);
 		switch (n.type) {
 			case "boolean": return /* @__PURE__ */ e.createElement(s, {
 				checked: t.settings.get(n.key, n.default),
 				onChange: r,
-				ariaLabel: n.label
+				ariaLabel: l(n.label)
 			});
 			case "number": return /* @__PURE__ */ e.createElement(i, {
 				value: t.settings.get(n.key, n.default),
@@ -1044,46 +1062,49 @@ function Ae() {
 				...n.min === void 0 ? {} : { min: n.min },
 				...n.max === void 0 ? {} : { max: n.max },
 				...n.step === void 0 ? {} : { step: n.step },
-				"aria-label": n.label
+				"aria-label": l(n.label)
 			});
 			case "select": return /* @__PURE__ */ e.createElement(o, {
 				value: t.settings.get(n.key, n.default),
 				onChange: r,
-				options: n.options,
-				ariaLabel: n.label
+				options: n.options.map((e) => ({
+					...e,
+					label: l(e.label)
+				})),
+				ariaLabel: l(n.label)
 			});
 			default: return null;
 		}
 	};
-	return /* @__PURE__ */ e.createElement(e.Fragment, null, k.map((t) => /* @__PURE__ */ e.createElement(r, {
+	return /* @__PURE__ */ e.createElement(e.Fragment, null, O.map((t) => /* @__PURE__ */ e.createElement(r, {
 		key: t.key,
-		label: t.label,
-		...t.hint ? { hint: t.hint } : {}
-	}, l(t))), /* @__PURE__ */ e.createElement(a, { title: "Face data" }, /* @__PURE__ */ e.createElement(n, {
+		label: l(t.label),
+		...t.hint ? { hint: l(t.hint) } : {}
+	}, u(t))), /* @__PURE__ */ e.createElement(a, { title: l("Face data") }, /* @__PURE__ */ e.createElement(n, {
 		variant: "danger",
-		title: Oe.open,
-		onClick: () => void ke()
-	}, "Forget all face data…")));
+		title: l(De.open),
+		onClick: () => void Oe()
+	}, l("Forget all face data…"))));
 }
 //#endregion
 //#region src/cluster-worker.ts?worker&inline
-var je = "(function(){function e(e,t){let n=0;for(let r=0;r<e.length;r++)n+=e[r]*t[r];return n}function t(e){return{faces:[e],sum:Float32Array.from(e.embedding),norm:1}}function n(t,n){return n.faces.length===0?0:e(t,n.sum)/n.faces.length}function r(t,n){return t.faces.length===0||n.faces.length===0?0:e(t.sum,n.sum)/(t.faces.length*n.faces.length)}function i(t,n){t.faces.push(...n.faces);for(let e=0;e<t.sum.length;e++)t.sum[e]+=n.sum[e];t.norm=Math.sqrt(e(t.sum,t.sum))}let a={budgetMs:20,now:()=>performance.now(),yieldNow:()=>new Promise(e=>setTimeout(e,0))},o={budgetMs:1/0,now:()=>0,yieldNow:()=>Promise.resolve()};function s(e){let t=e.now();return async()=>{e.now()-t<e.budgetMs||(await e.yieldNow(),t=e.now())}}async function c(r,i,o,c=a){let u=s(c),d=/* @__PURE__ */ new Set;for(let a of i){let i=null,s=o;for(let e of r){let t=n(a.embedding,e);t>=s&&(i=e,s=t)}if(i){i.faces.push(a);for(let e=0;e<i.sum.length;e++)i.sum[e]+=a.embedding[e];i.norm=Math.sqrt(e(i.sum,i.sum)),d.add(i)}else{let e=t(a);r.push(e),d.add(e)}await u()}return l(r,d,o,u)}async function l(e,t,n,a){let o=!0;for(;o;){o=!1;for(let s of[...t]){if(!e.includes(s)){t.delete(s);continue}let c=null,l=n;for(let t of e){if(t===s)continue;let e=r(s,t);e>=l&&(c=t,l=e)}if(c){let n=e.indexOf(s)<e.indexOf(c)?s:c,r=n===s?c:s;i(n,r),e.splice(e.indexOf(r),1),t.delete(r),t.add(n),o=!0}await a()}}return e}function u(e,t,n=a){return c([],e,t,n)}onmessage=async e=>{let{id:t,embeddings:n,size:r,threshold:i}=e.data;try{let e=n.length/r,a=await u(Array.from({length:e},(e,t)=>({photoId:``,index:t,embedding:n.subarray(t*r,(t+1)*r)})),i,o),s=new Int32Array(e);a.forEach((e,t)=>e.faces.forEach(e=>s[e.index]=t));let c={id:t,assignment:s,groups:a.length};postMessage(c,{transfer:[s.buffer]})}catch(e){let n={id:t,error:e instanceof Error?e.message:String(e)};postMessage(n)}}})();\n//# sourceMappingURL=cluster-worker-DTZ6C051.js.map", Me = typeof self < "u" && self.Blob && new Blob(["(self.URL || self.webkitURL).revokeObjectURL(self.location.href);", je], { type: "text/javascript;charset=utf-8" });
-function Ne(e) {
+var Ae = "(function(){function e(e,t){let n=0;for(let r=0;r<e.length;r++)n+=e[r]*t[r];return n}function t(e){return{faces:[e],sum:Float32Array.from(e.embedding),norm:1}}function n(t,n){return n.faces.length===0?0:e(t,n.sum)/n.faces.length}function r(t,n){return t.faces.length===0||n.faces.length===0?0:e(t.sum,n.sum)/(t.faces.length*n.faces.length)}function i(t,n){t.faces.push(...n.faces);for(let e=0;e<t.sum.length;e++)t.sum[e]+=n.sum[e];t.norm=Math.sqrt(e(t.sum,t.sum))}let a={budgetMs:20,now:()=>performance.now(),yieldNow:()=>new Promise(e=>setTimeout(e,0))},o={budgetMs:1/0,now:()=>0,yieldNow:()=>Promise.resolve()};function s(e){let t=e.now();return async()=>{e.now()-t<e.budgetMs||(await e.yieldNow(),t=e.now())}}async function c(r,i,o,c=a){let u=s(c),d=/* @__PURE__ */ new Set;for(let a of i){let i=null,s=o;for(let e of r){let t=n(a.embedding,e);t>=s&&(i=e,s=t)}if(i){i.faces.push(a);for(let e=0;e<i.sum.length;e++)i.sum[e]+=a.embedding[e];i.norm=Math.sqrt(e(i.sum,i.sum)),d.add(i)}else{let e=t(a);r.push(e),d.add(e)}await u()}return l(r,d,o,u)}async function l(e,t,n,a){let o=!0;for(;o;){o=!1;for(let s of[...t]){if(!e.includes(s)){t.delete(s);continue}let c=null,l=n;for(let t of e){if(t===s)continue;let e=r(s,t);e>=l&&(c=t,l=e)}if(c){let n=e.indexOf(s)<e.indexOf(c)?s:c,r=n===s?c:s;i(n,r),e.splice(e.indexOf(r),1),t.delete(r),t.add(n),o=!0}await a()}}return e}function u(e,t,n=a){return c([],e,t,n)}onmessage=async e=>{let{id:t,embeddings:n,size:r,threshold:i}=e.data;try{let e=n.length/r,a=await u(Array.from({length:e},(e,t)=>({photoId:``,index:t,embedding:n.subarray(t*r,(t+1)*r)})),i,o),s=new Int32Array(e);a.forEach((e,t)=>e.faces.forEach(e=>s[e.index]=t));let c={id:t,assignment:s,groups:a.length};postMessage(c,{transfer:[s.buffer]})}catch(e){let n={id:t,error:e instanceof Error?e.message:String(e)};postMessage(n)}}})();\n//# sourceMappingURL=cluster-worker-DTZ6C051.js.map", je = typeof self < "u" && self.Blob && new Blob(["(self.URL || self.webkitURL).revokeObjectURL(self.location.href);", Ae], { type: "text/javascript;charset=utf-8" });
+function Me(e) {
 	let t;
 	try {
-		if (t = Me && (self.URL || self.webkitURL).createObjectURL(Me), !t) throw "";
+		if (t = je && (self.URL || self.webkitURL).createObjectURL(je), !t) throw "";
 		let n = new Worker(t, { name: e?.name });
 		return n.addEventListener("error", () => {
 			(self.URL || self.webkitURL).revokeObjectURL(t);
 		}), n;
 	} catch {
-		return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(je), { name: e?.name });
+		return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(Ae), { name: e?.name });
 	}
 }
 //#endregion
 //#region src/cluster-engine.ts
-function Pe(e = {}) {
-	let t = e.open ?? (() => new Ne({ name: "People grouping" })), n = e.pacing ?? f, r = /* @__PURE__ */ new Set(), i = 1, a = (e, n) => new Promise((a, s) => {
+function Ne(e = {}) {
+	let t = e.open ?? (() => new Me({ name: "People grouping" })), n = e.pacing ?? f, r = /* @__PURE__ */ new Set(), i = 1, a = (e, n) => new Promise((a, s) => {
 		let c = e[0]?.embedding.length ?? 0, l = new Float32Array(e.length * c);
 		e.forEach((e, t) => l.set(e.embedding, t * c));
 		let u = t(), d = {
@@ -1117,7 +1138,7 @@ function Pe(e = {}) {
 			return await a(e, t);
 		} catch (r) {
 			if (r instanceof Error && r.message === "Grouping was stopped.") throw r;
-			return ee(e, t, n);
+			return g(e, t, n);
 		}
 	};
 	return s.dispose = () => {
@@ -1126,29 +1147,29 @@ function Pe(e = {}) {
 }
 //#endregion
 //#region src/faces/face-worker.ts?worker&inline
-var Fe = "(function(){let e=[38.2946,51.6963,73.5318,51.5014,56.0252,71.7366,41.5493,92.3655,70.7299,92.2041];function t(e,t){let n=e.length/2,r=0,i=0,a=0,o=0;for(let s=0;s<n;s++)r+=e[2*s],i+=e[2*s+1],a+=t[2*s],o+=t[2*s+1];r/=n,i/=n,a/=n,o/=n;let s=0,c=0,l=0;for(let u=0;u<n;u++){let n=e[2*u]-r,d=e[2*u+1]-i,f=t[2*u]-a,p=t[2*u+1]-o;s+=n*f+d*p,c+=n*p-d*f,l+=n*n+d*d}if(l===0)return{a:1,b:0,tx:a-r,ty:o-i};let u=s/l,d=c/l;return{a:u,b:d,tx:a-(u*r-d*i),ty:o-(d*r+u*i)}}function n(e,t,n){return[e.a*t-e.b*n+e.tx,e.b*t+e.a*n+e.ty]}function r(e){let t=e.a*e.a+e.b*e.b,n=e.a/t,r=-e.b/t;return{a:n,b:r,tx:-(n*e.tx-r*e.ty),ty:-(r*e.tx+n*e.ty)}}function i(e,t,n,r){let i=Math.floor(t),a=Math.floor(n),o=t-i,s=n-a,c=(t,n)=>t<0||n<0||t>=e.width||n>=e.height?0:e.data[(n*e.width+t)*4+r];return(c(i,a)*(1-o)+c(i+1,a)*o)*(1-s)+(c(i,a+1)*(1-o)+c(i+1,a+1)*o)*s}function a(a,o){let s=r(t(o,e)),c=12544,l=new Float32Array(3*c);for(let e=0;e<112;e++)for(let t=0;t<112;t++){let[r,o]=n(s,t,e);for(let n=0;n<3;n++)l[n*c+e*112+t]=i(a,r,o,n)}return l}function o(e,t,n,r){let a=Math.max(t.w,t.h)*n,o=t.x+t.w/2-a/2,s=t.y+t.h/2-a/2,c=new Uint8ClampedArray(r*r*4),l=(e,t)=>Math.min(t,Math.max(0,e));for(let t=0;t<r;t++)for(let n=0;n<r;n++){let u=l(o+(n+.5)/r*a-.5,e.width-1),d=l(s+(t+.5)/r*a-.5,e.height-1),f=(t*r+n)*4;for(let t=0;t<3;t++)c[f+t]=i(e,u,d,t);c[f+3]=255}return c}function s(e,t,n){if(t===e.width&&n===e.height)return e;let r=new Uint8ClampedArray(t*n*4),a=e.width/t,o=e.height/n,s=Math.max(1,Math.min(4,Math.floor(Math.min(a,o))));for(let c=0;c<n;c++)for(let n=0;n<t;n++){let l=(c*t+n)*4;for(let t=0;t<3;t++){let u=0;for(let r=0;r<s;r++)for(let l=0;l<s;l++)u+=i(e,(n+(l+.5)/s)*a-.5,(c+(r+.5)/s)*o-.5,t);r[l+t]=u/(s*s)}r[l+3]=255}return{data:r,width:t,height:n}}let c=[8,16,32];function l(e,t,n,r){let i=[];for(let a of c){let o=Math.ceil(t/a),s=Math.ceil(n/a),c=e[`cls_${a}`],l=e[`obj_${a}`],u=e[`bbox_${a}`],d=e[`kps_${a}`];if(!c||!l||!u||!d)throw Error(`The face model gave no answer for stride ${a}.`);for(let e=0;e<s;e++)for(let t=0;t<o;t++){let n=e*o+t,s=Math.sqrt(Math.min(1,Math.max(0,c[n]))*Math.min(1,Math.max(0,l[n])));if(s<r)continue;let f=(t+u[n*4])*a,p=(e+u[n*4+1])*a,m=Math.exp(u[n*4+2])*a,h=Math.exp(u[n*4+3])*a,g=[];for(let r=0;r<5;r++)g.push((d[n*10+2*r]+t)*a,(d[n*10+2*r+1]+e)*a);i.push({box:{x:f-m/2,y:p-h/2,w:m,h},landmarks:g,score:s})}}return i}function u(e,t){let n=Math.min(e.x+e.w,t.x+t.w)-Math.max(e.x,t.x),r=Math.min(e.y+e.h,t.y+t.h)-Math.max(e.y,t.y);if(n<=0||r<=0)return 0;let i=n*r;return i/(e.w*e.h+t.w*t.h-i)}function d(e,t){let n=[];for(let r of[...e].sort((e,t)=>t.score-e.score))n.every(e=>u(e.box,r.box)<=t)&&n.push(r);return n}function f(e,t,n){let r=Math.max(e,t),i=[];for(let a of n){let n=Math.min(1,a/r),o={width:Math.max(1,Math.round(e*n)),height:Math.max(1,Math.round(t*n))};i.some(e=>e.width===o.width&&e.height===o.height)||i.push(o)}return i}function p(e){let t=Math.ceil(e.width/32)*32,n=Math.ceil(e.height/32)*32,r=t*n,i=new Float32Array(3*r);for(let n=0;n<e.height;n++)for(let a=0;a<e.width;a++){let o=(n*e.width+a)*4,s=n*t+a;i[s]=e.data[o+2],i[r+s]=e.data[o+1],i[2*r+s]=e.data[o]}return{data:i,width:t,height:n}}function m(e){let t=0;for(let n=0;n<e.length;n++)t+=e[n]*e[n];let n=Math.sqrt(t),r=new Float32Array(e.length);if(n>0)for(let t=0;t<e.length;t++)r[t]=e[t]/n;return r}let h=4096,g=null;function _(e,t,n){if(!g){g=/* @__PURE__ */ new Uint8ClampedArray(4097);for(let e=0;e<=h;e++){let t=e/h;g[e]=Math.round(255*(t<=.0031308?12.92*t:1.055*t**(1/2.4)-.055))}}let r=new Uint8ClampedArray(t*n*4);for(let i=0;i<t*n;i++){for(let t=0;t<3;t++){let n=e[i*4+t];r[i*4+t]=g[n<=0?0:n>=1?h:Math.round(n*h)]}r[i*4+3]=255}return r}let v={minScore:.8,minFacePx:32,edges:[1600,640],maxFaces:64};async function y(e,t,n){let r=[];for(let i of f(t.width,t.height,n.edges)){let a=p(s(t,i.width,i.height)),o=await e(a),c=t.width/i.width,u=t.height/i.height;for(let e of l(o,a.width,a.height,n.minScore))r.push({score:e.score,box:{x:e.box.x*c,y:e.box.y*u,w:e.box.w*c,h:e.box.h*u},landmarks:e.landmarks.map((e,t)=>t%2==0?e*c:e*u)})}return d(r,.3).filter(e=>Math.min(e.box.w,e.box.h)>=n.minFacePx).slice(0,n.maxFaces)}async function b(e,t,n,r=v){let i=[];for(let s of await y(e,n,r))i.push({box:s.box,landmarks:s.landmarks,score:s.score,embedding:m(await t(a(n,s.landmarks))),crop:o(n,s.box,1.5,64)});return i}let x=null,S=null,C=null,w=(e,t=[])=>postMessage(e,{transfer:t}),T=e=>e instanceof Error?e.message:String(e);async function E(e){x=await import(\n/* @vite-ignore */\ne.ortUrl),x.env.wasm.wasmPaths=e.wasmBase,x.env.wasm.proxy=!1,x.env.wasm.numThreads=e.threads,x.env.wasm.initTimeout=e.initTimeoutMs;let t={executionProviders:[`wasm`],logSeverityLevel:3};S=await x.InferenceSession.create(new Uint8Array(e.detector),t),C=await x.InferenceSession.create(new Uint8Array(e.recognizer),t)}async function D(e){let t=x,n=S,r=C;if(!t||!n||!r)throw Error(`the face models aren't loaded`);let i=await b(async({data:e,width:r,height:i})=>{let a=await n.run({[n.inputNames[0]]:new t.Tensor(`float32`,e,[1,3,i,r])}),o={};for(let e of n.outputNames)o[e]=a[e].data;return o},async e=>{let n=(await r.run({[r.inputNames[0]]:new t.Tensor(`float32`,e,[1,3,112,112])}))[r.outputNames[0]].data;if(n.length!==128)throw Error(`the face model gave ${n.length} numbers, not 128`);return n},{data:_(e.frame,e.width,e.height),width:e.width,height:e.height},e.settings),a=i.flatMap(e=>[e.embedding.buffer,e.crop.buffer]);w({kind:`faces`,id:e.id,width:e.width,height:e.height,faces:i},a)}onmessage=e=>{let t=e.data;t.kind===`init`?E(t).then(()=>w({kind:`ready`}),e=>w({kind:`error`,message:T(e)})):D(t).catch(e=>w({kind:`error`,id:t.id,message:T(e)}))}})();\n//# sourceMappingURL=face-worker-BrIoQ_vL.js.map", Ie = typeof self < "u" && self.Blob && new Blob(["(self.URL || self.webkitURL).revokeObjectURL(self.location.href);", Fe], { type: "text/javascript;charset=utf-8" });
-function Le(e) {
+var Pe = "(function(){let e=[38.2946,51.6963,73.5318,51.5014,56.0252,71.7366,41.5493,92.3655,70.7299,92.2041];function t(e,t){let n=e.length/2,r=0,i=0,a=0,o=0;for(let s=0;s<n;s++)r+=e[2*s],i+=e[2*s+1],a+=t[2*s],o+=t[2*s+1];r/=n,i/=n,a/=n,o/=n;let s=0,c=0,l=0;for(let u=0;u<n;u++){let n=e[2*u]-r,d=e[2*u+1]-i,f=t[2*u]-a,p=t[2*u+1]-o;s+=n*f+d*p,c+=n*p-d*f,l+=n*n+d*d}if(l===0)return{a:1,b:0,tx:a-r,ty:o-i};let u=s/l,d=c/l;return{a:u,b:d,tx:a-(u*r-d*i),ty:o-(d*r+u*i)}}function n(e,t,n){return[e.a*t-e.b*n+e.tx,e.b*t+e.a*n+e.ty]}function r(e){let t=e.a*e.a+e.b*e.b,n=e.a/t,r=-e.b/t;return{a:n,b:r,tx:-(n*e.tx-r*e.ty),ty:-(r*e.tx+n*e.ty)}}function i(e,t,n,r){let i=Math.floor(t),a=Math.floor(n),o=t-i,s=n-a,c=(t,n)=>t<0||n<0||t>=e.width||n>=e.height?0:e.data[(n*e.width+t)*4+r];return(c(i,a)*(1-o)+c(i+1,a)*o)*(1-s)+(c(i,a+1)*(1-o)+c(i+1,a+1)*o)*s}function a(a,o){let s=r(t(o,e)),c=12544,l=new Float32Array(3*c);for(let e=0;e<112;e++)for(let t=0;t<112;t++){let[r,o]=n(s,t,e);for(let n=0;n<3;n++)l[n*c+e*112+t]=i(a,r,o,n)}return l}function o(e,t,n,r){let a=Math.max(t.w,t.h)*n,o=t.x+t.w/2-a/2,s=t.y+t.h/2-a/2,c=new Uint8ClampedArray(r*r*4),l=(e,t)=>Math.min(t,Math.max(0,e));for(let t=0;t<r;t++)for(let n=0;n<r;n++){let u=l(o+(n+.5)/r*a-.5,e.width-1),d=l(s+(t+.5)/r*a-.5,e.height-1),f=(t*r+n)*4;for(let t=0;t<3;t++)c[f+t]=i(e,u,d,t);c[f+3]=255}return c}function s(e,t,n){if(t===e.width&&n===e.height)return e;let r=new Uint8ClampedArray(t*n*4),a=e.width/t,o=e.height/n,s=Math.max(1,Math.min(4,Math.floor(Math.min(a,o))));for(let c=0;c<n;c++)for(let n=0;n<t;n++){let l=(c*t+n)*4;for(let t=0;t<3;t++){let u=0;for(let r=0;r<s;r++)for(let l=0;l<s;l++)u+=i(e,(n+(l+.5)/s)*a-.5,(c+(r+.5)/s)*o-.5,t);r[l+t]=u/(s*s)}r[l+3]=255}return{data:r,width:t,height:n}}let c=[8,16,32];function l(e,t,n,r){let i=[];for(let a of c){let o=Math.ceil(t/a),s=Math.ceil(n/a),c=e[`cls_${a}`],l=e[`obj_${a}`],u=e[`bbox_${a}`],d=e[`kps_${a}`];if(!c||!l||!u||!d)throw Error(`The face model gave no answer for stride ${a}.`);for(let e=0;e<s;e++)for(let t=0;t<o;t++){let n=e*o+t,s=Math.sqrt(Math.min(1,Math.max(0,c[n]))*Math.min(1,Math.max(0,l[n])));if(s<r)continue;let f=(t+u[n*4])*a,p=(e+u[n*4+1])*a,m=Math.exp(u[n*4+2])*a,h=Math.exp(u[n*4+3])*a,g=[];for(let r=0;r<5;r++)g.push((d[n*10+2*r]+t)*a,(d[n*10+2*r+1]+e)*a);i.push({box:{x:f-m/2,y:p-h/2,w:m,h},landmarks:g,score:s})}}return i}function u(e,t){let n=Math.min(e.x+e.w,t.x+t.w)-Math.max(e.x,t.x),r=Math.min(e.y+e.h,t.y+t.h)-Math.max(e.y,t.y);if(n<=0||r<=0)return 0;let i=n*r;return i/(e.w*e.h+t.w*t.h-i)}function d(e,t){let n=[];for(let r of[...e].sort((e,t)=>t.score-e.score))n.every(e=>u(e.box,r.box)<=t)&&n.push(r);return n}function f(e,t,n){let r=Math.max(e,t),i=[];for(let a of n){let n=Math.min(1,a/r),o={width:Math.max(1,Math.round(e*n)),height:Math.max(1,Math.round(t*n))};i.some(e=>e.width===o.width&&e.height===o.height)||i.push(o)}return i}function p(e){let t=Math.ceil(e.width/32)*32,n=Math.ceil(e.height/32)*32,r=t*n,i=new Float32Array(3*r);for(let n=0;n<e.height;n++)for(let a=0;a<e.width;a++){let o=(n*e.width+a)*4,s=n*t+a;i[s]=e.data[o+2],i[r+s]=e.data[o+1],i[2*r+s]=e.data[o]}return{data:i,width:t,height:n}}function m(e){let t=0;for(let n=0;n<e.length;n++)t+=e[n]*e[n];let n=Math.sqrt(t),r=new Float32Array(e.length);if(n>0)for(let t=0;t<e.length;t++)r[t]=e[t]/n;return r}let h=4096,g=null;function _(e,t,n){if(!g){g=/* @__PURE__ */ new Uint8ClampedArray(4097);for(let e=0;e<=h;e++){let t=e/h;g[e]=Math.round(255*(t<=.0031308?12.92*t:1.055*t**(1/2.4)-.055))}}let r=new Uint8ClampedArray(t*n*4);for(let i=0;i<t*n;i++){for(let t=0;t<3;t++){let n=e[i*4+t];r[i*4+t]=g[n<=0?0:n>=1?h:Math.round(n*h)]}r[i*4+3]=255}return r}let v={minScore:.8,minFacePx:32,edges:[1600,640],maxFaces:64};async function y(e,t,n){let r=[];for(let i of f(t.width,t.height,n.edges)){let a=p(s(t,i.width,i.height)),o=await e(a),c=t.width/i.width,u=t.height/i.height;for(let e of l(o,a.width,a.height,n.minScore))r.push({score:e.score,box:{x:e.box.x*c,y:e.box.y*u,w:e.box.w*c,h:e.box.h*u},landmarks:e.landmarks.map((e,t)=>t%2==0?e*c:e*u)})}return d(r,.3).filter(e=>Math.min(e.box.w,e.box.h)>=n.minFacePx).slice(0,n.maxFaces)}async function b(e,t,n,r=v){let i=[];for(let s of await y(e,n,r))i.push({box:s.box,landmarks:s.landmarks,score:s.score,embedding:m(await t(a(n,s.landmarks))),crop:o(n,s.box,1.5,64)});return i}let x=null,S=null,C=null,w=(e,t=[])=>postMessage(e,{transfer:t}),T=e=>e instanceof Error?e.message:String(e);async function E(e){x=await import(\n/* @vite-ignore */\ne.ortUrl),x.env.wasm.wasmPaths=e.wasmBase,x.env.wasm.proxy=!1,x.env.wasm.numThreads=e.threads,x.env.wasm.initTimeout=e.initTimeoutMs;let t={executionProviders:[`wasm`],logSeverityLevel:3};S=await x.InferenceSession.create(new Uint8Array(e.detector),t),C=await x.InferenceSession.create(new Uint8Array(e.recognizer),t)}async function D(e){let t=x,n=S,r=C;if(!t||!n||!r)throw Error(`the face models aren't loaded`);let i=await b(async({data:e,width:r,height:i})=>{let a=await n.run({[n.inputNames[0]]:new t.Tensor(`float32`,e,[1,3,i,r])}),o={};for(let e of n.outputNames)o[e]=a[e].data;return o},async e=>{let n=(await r.run({[r.inputNames[0]]:new t.Tensor(`float32`,e,[1,3,112,112])}))[r.outputNames[0]].data;if(n.length!==128)throw Error(`the face model gave ${n.length} numbers, not 128`);return n},{data:_(e.frame,e.width,e.height),width:e.width,height:e.height},e.settings),a=i.flatMap(e=>[e.embedding.buffer,e.crop.buffer]);w({kind:`faces`,id:e.id,width:e.width,height:e.height,faces:i},a)}onmessage=e=>{let t=e.data;t.kind===`init`?E(t).then(()=>w({kind:`ready`}),e=>w({kind:`error`,message:T(e)})):D(t).catch(e=>w({kind:`error`,id:t.id,message:T(e)}))}})();\n//# sourceMappingURL=face-worker-BrIoQ_vL.js.map", Fe = typeof self < "u" && self.Blob && new Blob(["(self.URL || self.webkitURL).revokeObjectURL(self.location.href);", Pe], { type: "text/javascript;charset=utf-8" });
+function Ie(e) {
 	let t;
 	try {
-		if (t = Ie && (self.URL || self.webkitURL).createObjectURL(Ie), !t) throw "";
+		if (t = Fe && (self.URL || self.webkitURL).createObjectURL(Fe), !t) throw "";
 		let n = new Worker(t, { name: e?.name });
 		return n.addEventListener("error", () => {
 			(self.URL || self.webkitURL).revokeObjectURL(t);
 		}), n;
 	} catch {
-		return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(Fe), { name: e?.name });
+		return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(Pe), { name: e?.name });
 	}
 }
 //#endregion
 //#region src/faces/engine.ts
-function Re() {
+function Le() {
 	return typeof crossOriginIsolated > "u" || !crossOriginIsolated ? 1 : Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
 }
-var ze = {
+var Re = {
 	initMs: 6e4,
 	runMs: 12e4,
 	idleMs: 6e4
-}, q = (e) => Error(e), Be = class {
+}, q = (e, n) => Error(t.i18n.t(e, n)), ze = class {
 	options;
 	worker = null;
 	starting = null;
@@ -1159,7 +1180,7 @@ var ze = {
 	open;
 	times;
 	constructor(e) {
-		this.options = e, this.open = e.open ?? (() => new Le({ name: "People face models" })), this.times = e.times ?? ze;
+		this.options = e, this.open = e.open ?? (() => new Ie({ name: "People face models" })), this.times = e.times ?? Re;
 	}
 	async startWith(e) {
 		let n = await this.options.loadModels(), r = this.open(), i = t.assetUrl("dist/ort/ort.wasm.min.mjs"), a = {
@@ -1172,12 +1193,12 @@ var ze = {
 			recognizer: n.recognizer
 		};
 		try {
-			return await new Promise((e, t) => {
-				let i = setTimeout(() => t(q("The face models took too long to load.")), this.times.initMs + 5e3);
+			return await new Promise((e, i) => {
+				let o = setTimeout(() => i(q("The face models took too long to load.")), this.times.initMs + 5e3);
 				r.onmessage = ({ data: n }) => {
-					clearTimeout(i), n.kind === "ready" ? e() : t(q(`The face models wouldn't load: ${n.kind === "error" ? n.message : "no answer"}`));
+					clearTimeout(o), n.kind === "ready" ? e() : i(q("The face models wouldn't load: {reason}", { reason: n.kind === "error" ? n.message : t.i18n.t("no answer") }));
 				}, r.onerror = (e) => {
-					clearTimeout(i), t(q(`The face models' worker stopped: ${e.message || "unknown error"}`));
+					clearTimeout(o), i(q("The face models' worker stopped: {reason}", { reason: e.message || t.i18n.t("unknown error") }));
 				}, r.postMessage(a, [n.detector, n.recognizer]);
 			}), r;
 		} catch (e) {
@@ -1186,34 +1207,34 @@ var ze = {
 	}
 	ready() {
 		if (this.worker) return Promise.resolve(this.worker);
-		let e = this.options.threads ?? Re();
+		let e = this.options.threads ?? Le();
 		return this.starting ??= this.startWith(e).catch((t) => e > 1 ? this.startWith(1) : Promise.reject(t)).then((e) => this.worker = e).finally(() => this.starting = null), this.starting;
 	}
-	run(e, t, n) {
-		let r = this.next++;
-		return new Promise((i, a) => {
-			this.pending = a;
-			let o = setTimeout(() => {
-				this.stop(), a(q("Reading the photo's faces took too long and was stopped."));
+	run(e, n, r) {
+		let i = this.next++;
+		return new Promise((a, o) => {
+			this.pending = o;
+			let s = setTimeout(() => {
+				this.stop(), o(q("Reading the photo's faces took too long and was stopped."));
 			}, this.times.runMs);
 			e.onmessage = ({ data: e }) => {
-				e.kind !== "ready" && e.id === r && (clearTimeout(o), this.pending = null, e.kind === "faces" ? i({
+				e.kind !== "ready" && e.id === i && (clearTimeout(s), this.pending = null, e.kind === "faces" ? a({
 					width: e.width,
 					height: e.height,
 					faces: e.faces
-				}) : a(q(`The faces couldn't be read: ${e.message}`)));
+				}) : o(q("The faces couldn't be read: {reason}", { reason: e.message })));
 			}, e.onerror = (e) => {
-				clearTimeout(o), this.stop(), a(q(`The face models' worker stopped: ${e.message || "unknown error"}`));
+				clearTimeout(s), this.stop(), o(q("The face models' worker stopped: {reason}", { reason: e.message || t.i18n.t("unknown error") }));
 			};
-			let s = {
+			let c = {
 				kind: "scan",
-				id: r,
-				frame: t.data,
-				width: t.width,
-				height: t.height,
-				settings: n
+				id: i,
+				frame: n.data,
+				width: n.width,
+				height: n.height,
+				settings: r
 			};
-			e.postMessage(s, [t.data.buffer]);
+			e.postMessage(c, [n.data.buffer]);
 		});
 	}
 	scan(e, t) {
@@ -1258,7 +1279,7 @@ var ze = {
 	restore: "Put this person back in the list.",
 	notThis: "Not this person: take this face out of the group."
 };
-function Ve(e) {
+function Be(e) {
 	return `
 :where(.${Y.empty}) { padding: 0.75rem; }
 :where(.${Y.root}) { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; }
@@ -1275,117 +1296,126 @@ function Ve(e) {
 .${Y.tile}:hover .${Y.tileRemove}, .${Y.tile} .${Y.tileRemove}:focus-visible { opacity: 1; }
 `;
 }
-var Z = (e, t) => `${e} ${e === 1 ? t : `${t}s`}`, He = (e) => e.name ?? "Unnamed";
-function Ue() {
-	let { Button: n, Text: r, TextInput: i, List: a, ListGroup: o, ProgressBar: s, Callout: c, Section: l, Badge: u } = t.ui, d = z(), f = d((e) => e.view), p = d((e) => e.scanning), m = d((e) => e.done), h = d((e) => e.total), ee = d((e) => e.faces), g = d((e) => e.download), _ = d((e) => e.error), v = d((e) => e.selected), y = d((e) => e.focus), b = d((e) => e.mergeFrom), te = d((e) => e.renaming), x = d((e) => e.search), S = t.catalog.useTargetPhotos(), C = t.catalog.useVisiblePhotos({ without: [ge] }), w = Se(), T = e.useMemo(() => w ? C.filter((e) => !w.people.isScanned(e.id)) : [], [
-		C,
+function Ve() {
+	let { Button: n, Text: r, TextInput: i, List: a, ListGroup: o, ProgressBar: s, Callout: c, Section: l, Badge: u } = t.ui, d = t.i18n.useT(), f = (e) => e.name ?? d("Unnamed"), p = V(), m = p((e) => e.view), h = p((e) => e.scanning), g = p((e) => e.done), _ = p((e) => e.total), v = p((e) => e.faces), y = p((e) => e.download), b = p((e) => e.error), ee = p((e) => e.selected), te = p((e) => e.focus), x = p((e) => e.mergeFrom), ne = p((e) => e.renaming), S = p((e) => e.search), C = t.catalog.useTargetPhotos(), re = t.catalog.useVisiblePhotos({ without: [me] }), w = be(), T = e.useMemo(() => w ? re.filter((e) => !w.people.isScanned(e.id)) : [], [
+		re,
 		w,
-		f
+		m
 	]), E = e.useMemo(() => [
-		...f.named,
-		...f.unnamed,
-		...f.ignored
-	], [f]), ne = x.trim().toLowerCase(), D = (e) => ne ? e.filter((e) => (e.name ?? "").toLowerCase().includes(ne)) : e, O = E.find((e) => e.key === y), k = E.find((e) => e.key === b), A = (e) => {
-		k && k.key !== e.key ? (d.setState({ mergeFrom: null }), w?.people.merge(k.key, e.key)) : De(e.key);
+		...m.named,
+		...m.unnamed,
+		...m.ignored
+	], [m]), D = S.trim().toLowerCase(), O = (e) => D ? e.filter((e) => (e.name ?? "").toLowerCase().includes(D)) : e, k = E.find((e) => e.key === te), A = E.find((e) => e.key === x), ie = (e) => {
+		A && A.key !== e.key ? (p.setState({ mergeFrom: null }), w?.people.merge(A.key, e.key)) : Ee(e.key);
 	}, j = (n) => {
-		let r = w ? Ce(w.people, n.faces[0]) : void 0, i = te === n.key;
+		let r = w ? Se(w.people, n.faces[0]) : void 0, i = ne === n.key;
 		return /* @__PURE__ */ e.createElement(t.ui.ListRow, {
 			key: n.key,
-			label: i && n.name === null ? "" : He(n),
+			label: i && n.name === null ? "" : f(n),
 			detail: n.photoIds.length,
-			title: X.row,
+			title: d(X.row),
 			leading: r ? /* @__PURE__ */ e.createElement("img", {
 				className: Y.face,
 				src: r,
 				alt: ""
 			}) : void 0,
-			selected: v.includes(n.key),
-			current: b === n.key,
+			selected: ee.includes(n.key),
+			current: x === n.key,
 			dimmed: n.ignored,
-			onClick: () => A(n),
+			onClick: () => ie(n),
 			renaming: i,
-			onRenamingChange: (e) => d.setState({ renaming: e ? n.key : null }),
+			onRenamingChange: (e) => p.setState({ renaming: e ? n.key : null }),
 			onRename: (e) => void w?.people.name(n.key, e),
 			actions: n.ignored ? [{
-				label: "Restore",
-				title: X.restore,
+				label: d("Restore"),
+				title: d(X.restore),
 				onClick: () => void w?.people.restore(n.key)
 			}] : [{
-				label: "Merge",
+				label: d("Merge"),
 				icon: "⇄",
-				title: X.merge,
-				onClick: () => d.setState({ mergeFrom: n.key })
+				title: d(X.merge),
+				onClick: () => p.setState({ mergeFrom: n.key })
 			}, ...n.name !== null && n.person !== null ? [{
-				label: "Remove name",
+				label: d("Remove name"),
 				icon: "∅",
-				title: X.unname,
+				title: d(X.unname),
 				onClick: () => void w?.people.unname(n.key)
 			}] : []],
 			...!n.ignored && n.name === null ? {
 				onRemove: () => void w?.people.ignore(n.key),
-				removeLabel: X.ignore
+				removeLabel: d(X.ignore)
 			} : {}
 		});
-	}, re = d((e) => e.prefs.minPhotos), M = `${f.hidden} ${f.hidden === 1 ? "person" : "people"} seen in fewer than ${Z(re, "photo")}`, N = X.hidden, ie = /* @__PURE__ */ e.createElement(n, {
+	}, M = p((e) => e.prefs.minPhotos), N = d("{count} people seen in fewer than {min} photos", {
+		count: m.hidden,
+		min: M
+	}), P = d(X.hidden), F = /* @__PURE__ */ e.createElement(n, {
 		size: "sm",
 		full: !0,
-		title: X.showHidden,
+		title: d(X.showHidden),
 		onClick: () => t.settings.set("minPhotos", 1)
-	}, "Show them"), P = D(f.ignored), F = D(f.named), I = D(f.unnamed);
+	}, d("Show them")), I = O(m.ignored), L = O(m.named), R = O(m.unnamed);
 	return /* @__PURE__ */ e.createElement("div", { className: Y.root }, /* @__PURE__ */ e.createElement("div", { className: Y.scan }, /* @__PURE__ */ e.createElement(n, {
 		full: !0,
-		disabled: p || S.length === 0,
-		title: X.scan,
-		onClick: () => void G(S.map((e) => e.id))
-	}, S.length === 0 ? "Scan photos" : `Scan ${Z(S.length, "photo")}`), /* @__PURE__ */ e.createElement(n, {
+		disabled: h || C.length === 0,
+		title: d(X.scan),
+		onClick: () => void G(C.map((e) => e.id))
+	}, C.length === 0 ? d("Scan photos") : d("Scan {count} photos", { count: C.length })), /* @__PURE__ */ e.createElement(n, {
 		full: !0,
 		size: "sm",
-		disabled: p || T.length === 0,
-		title: X.scanShown,
+		disabled: h || T.length === 0,
+		title: d(X.scanShown),
 		onClick: () => void G(T.map((e) => e.id))
-	}, T.length === 0 ? "Scan all shown" : `Scan all ${Z(T.length, "photo")} shown`), p && /* @__PURE__ */ e.createElement("div", { className: Y.progress }, /* @__PURE__ */ e.createElement(s, {
-		value: g === null ? h ? m / h : 0 : g,
-		label: g === null ? "Reading faces" : "Downloading the face models"
-	}), /* @__PURE__ */ e.createElement(r, { tone: "muted" }, g === null ? `${m} of ${h} photos, ${Z(ee, "face")}` : "Downloading the face models"), /* @__PURE__ */ e.createElement(n, {
+	}, T.length === 0 ? d("Scan all shown") : d("Scan all {count} photos shown", { count: T.length })), h && /* @__PURE__ */ e.createElement("div", { className: Y.progress }, /* @__PURE__ */ e.createElement(s, {
+		value: y === null ? _ ? g / _ : 0 : y,
+		label: d(y === null ? "Reading faces" : "Downloading the face models")
+	}), /* @__PURE__ */ e.createElement(r, { tone: "muted" }, y === null ? d("{done} of {total} photos, {count} faces", {
+		done: g,
+		total: _,
+		count: v
+	}) : d("Downloading the face models")), /* @__PURE__ */ e.createElement(n, {
 		size: "sm",
 		full: !0,
-		title: X.cancel,
-		onClick: Te
-	}, "Cancel")), _ && !p && /* @__PURE__ */ e.createElement(c, {
+		title: d(X.cancel),
+		onClick: we
+	}, d("Cancel"))), b && !h && /* @__PURE__ */ e.createElement(c, {
 		tone: "error",
 		role: "alert"
-	}, _)), E.length === 0 ? /* @__PURE__ */ e.createElement("div", { className: Y.scan }, /* @__PURE__ */ e.createElement(r, {
+	}, b)), E.length === 0 ? /* @__PURE__ */ e.createElement("div", { className: Y.scan }, /* @__PURE__ */ e.createElement(r, {
 		tone: "muted",
-		title: N
-	}, f.hidden > 0 ? M : f.scannedPhotos > 0 ? "No faces found." : "No faces yet."), f.hidden > 0 && ie) : /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(i, {
-		value: x,
-		onChange: (e) => d.setState({ search: e }),
-		placeholder: "Search people…",
-		"aria-label": "Search people",
-		title: X.search
-	}), k && /* @__PURE__ */ e.createElement("div", { className: Y.chips }, /* @__PURE__ */ e.createElement(u, {
+		title: P
+	}, m.hidden > 0 ? N : m.scannedPhotos > 0 ? d("No faces found.") : d("No faces yet.")), m.hidden > 0 && F) : /* @__PURE__ */ e.createElement(e.Fragment, null, /* @__PURE__ */ e.createElement(i, {
+		value: S,
+		onChange: (e) => p.setState({ search: e }),
+		placeholder: d("Search people…"),
+		"aria-label": d("Search people"),
+		title: d(X.search)
+	}), A && /* @__PURE__ */ e.createElement("div", { className: Y.chips }, /* @__PURE__ */ e.createElement(u, {
 		tone: "accent",
-		onRemove: () => d.setState({ mergeFrom: null }),
-		removeLabel: "Cancel merge"
-	}, `Merge ${He(k)} into…`)), /* @__PURE__ */ e.createElement(a, { ariaLabel: "People" }, F.length > 0 && /* @__PURE__ */ e.createElement(o, {
-		title: "People",
-		count: F.length
-	}, F.map(j)), I.length > 0 && /* @__PURE__ */ e.createElement(o, {
-		title: "Unnamed",
-		count: I.length
-	}, I.map(j)), P.length > 0 && /* @__PURE__ */ e.createElement(o, {
-		title: "Set aside",
-		count: P.length,
+		onRemove: () => p.setState({ mergeFrom: null }),
+		removeLabel: d("Cancel merge")
+	}, d("Merge {name} into…", { name: f(A) }))), /* @__PURE__ */ e.createElement(a, { ariaLabel: d("People") }, L.length > 0 && /* @__PURE__ */ e.createElement(o, {
+		title: d("People"),
+		count: L.length
+	}, L.map(j)), R.length > 0 && /* @__PURE__ */ e.createElement(o, {
+		title: d("Unnamed"),
+		count: R.length
+	}, R.map(j)), I.length > 0 && /* @__PURE__ */ e.createElement(o, {
+		title: d("Set aside"),
+		count: I.length,
 		defaultOpen: !1
-	}, P.map(j))), f.hidden > 0 && /* @__PURE__ */ e.createElement("div", { className: Y.scan }, /* @__PURE__ */ e.createElement(r, {
+	}, I.map(j))), m.hidden > 0 && /* @__PURE__ */ e.createElement("div", { className: Y.scan }, /* @__PURE__ */ e.createElement(r, {
 		tone: "muted",
-		title: N
-	}, M), ie), v.length > 0 && /* @__PURE__ */ e.createElement(n, {
+		title: P
+	}, N), F), ee.length > 0 && /* @__PURE__ */ e.createElement(n, {
 		size: "sm",
 		full: !0,
-		onClick: () => (z().setState({ selected: [] }), K())
-	}, "Clear person filter"), O && /* @__PURE__ */ e.createElement(l, { title: `${He(O)}: ${Z(O.faces.length, "face")}` }, /* @__PURE__ */ e.createElement("div", { className: Y.faces }, O.faces.slice(0, 120).map((t) => {
-		let r = w ? Ce(w.people, t) : void 0;
+		onClick: () => (V().setState({ selected: [] }), K())
+	}, d("Clear person filter")), k && /* @__PURE__ */ e.createElement(l, { title: d("{name}: {count} faces", {
+		name: f(k),
+		count: k.faces.length
+	}) }, /* @__PURE__ */ e.createElement("div", { className: Y.faces }, k.faces.slice(0, 120).map((t) => {
+		let r = w ? Se(w.people, t) : void 0;
 		return /* @__PURE__ */ e.createElement("div", {
 			className: Y.tile,
 			key: `${t.photoId}:${t.index}`
@@ -1397,15 +1427,15 @@ function Ue() {
 			variant: "ghost",
 			size: "icon",
 			className: Y.tileRemove,
-			title: X.notThis,
-			"aria-label": X.notThis,
+			title: d(X.notThis),
+			"aria-label": d(X.notThis),
 			onClick: () => void w?.people.removeFace(t)
 		}, "✕"));
 	})))));
 }
 //#endregion
 //#region src/watch.ts
-var We = (e) => !!e.thumbnailUrl && !e.decodeError && !e.metadataPending, Ge = class {
+var He = (e) => !!e.thumbnailUrl && !e.decodeError && !e.metadataPending, Ue = class {
 	since;
 	known;
 	waiting = /* @__PURE__ */ new Set();
@@ -1419,21 +1449,21 @@ var We = (e) => !!e.thumbnailUrl && !e.decodeError && !e.metadataPending, Ge = c
 		let r = [];
 		for (let e of this.waiting) {
 			let t = n.get(e);
-			t ? We(t) && (r.push(e), this.waiting.delete(e)) : this.waiting.delete(e);
+			t ? He(t) && (r.push(e), this.waiting.delete(e)) : this.waiting.delete(e);
 		}
 		return r;
 	}
-}, Ke = "people.panel", qe = "people.styles", Je = "people.unnamed", Ye = "people.scan", Xe = 2048, Ze = 2e3, Qe = 400, $e = 6e4, Q = null, $ = null, et = [];
-function tt(e) {
+}, We = "people.panel", Ge = "people.styles", Ke = "people.unnamed", qe = "people.scan", Je = 2048, Ye = 2e3, Xe = 400, Ze = 6e4, Z = null, Q = null, $ = [];
+function Qe(e) {
 	let t = () => e.stores.useCatalogStore.getState();
 	return {
 		photoIds: () => t().photos.map((e) => e.id),
-		readData: (t) => e.develop.getPhotoData(C, t),
-		writeData: (t, n) => e.develop.putPhotoData(C, n, t),
+		readData: (t) => e.develop.getPhotoData(S, t),
+		writeData: (t, n) => e.develop.putPhotoData(S, n, t),
 		frame: async (t) => {
 			let n = await e.catalog.getLook(t), r = await e.develop.renderPhotoFloatFrame(t, n.params, {
 				point: "mask",
-				maxEdge: Xe,
+				maxEdge: Je,
 				paramBag: n.paramBag
 			});
 			return r ? {
@@ -1442,17 +1472,17 @@ function tt(e) {
 				height: r.height
 			} : null;
 		},
-		encodePicture: we,
+		encodePicture: Ce,
 		group: (t, n, r) => e.catalog.groupUndo(t, n, r),
 		addKeywords: (e, n) => t().addKeywords(e, n),
 		removeKeywords: (e, n) => t().removeKeywords(e, n),
 		photosWith: (e) => t().photos.filter((t) => t.keywords.some((t) => e.includes(t))).map((e) => e.id),
-		loadTable: () => ie(e.settings.get(N, null)),
-		saveTable: (t) => e.settings.set(N, t),
-		prefs: () => A((t, n) => e.settings.get(t, n))
+		loadTable: () => N(e.settings.get(M, null)),
+		saveTable: (t) => e.settings.set(M, t),
+		prefs: () => k((t, n) => e.settings.get(t, n))
 	};
 }
-function nt(e, t) {
+function $e(e, t) {
 	let n = null;
 	return {
 		call() {
@@ -1463,16 +1493,16 @@ function nt(e, t) {
 		}
 	};
 }
-function rt(e) {
-	n(e), Q?.dispose();
-	let t = z(), r = te(e.network), i = new Be({ loadModels: async () => ({
+function et(e) {
+	n(e), Z?.dispose();
+	let t = V(), r = te(e.network), i = new ze({ loadModels: async () => ({
 		detector: await r.detector.load(),
 		recognizer: await r.recognizer.load()
 	}) });
-	$?.dispose();
-	let a = Pe();
-	$ = a;
-	let o = new fe(tt(e), i, (e) => {
+	Q?.dispose();
+	let a = Ne();
+	Q = a;
+	let o = new ue(Qe(e), i, (e) => {
 		let n = new Set([
 			...e.named,
 			...e.unnamed,
@@ -1483,16 +1513,16 @@ function rt(e) {
 			...i ? { selected: r } : {}
 		}), (i || r.length) && K();
 	}, void 0, a);
-	Q = o, ve({
+	Z = o, ge({
 		people: o,
 		models: r
-	}), t.setState({ prefs: A((t, n) => e.settings.get(t, n)) }), e.registerStylesheet({
-		id: qe,
-		css: Ve(e.ui.tokens)
+	}), t.setState({ prefs: k((t, n) => e.settings.get(t, n)) }), e.registerStylesheet({
+		id: Ge,
+		css: Be(e.ui.tokens)
 	}), e.registerSettings({
 		title: "People",
-		fields: k,
-		component: Ae,
+		fields: O,
+		component: ke,
 		keywords: [
 			"faces",
 			"face recognition",
@@ -1504,9 +1534,9 @@ function rt(e) {
 			"remove keywords"
 		]
 	}), e.registerPanel({
-		id: Ke,
+		id: We,
 		title: "People",
-		component: Ue,
+		component: Ve,
 		defaultDock: {
 			module: "library",
 			direction: "left",
@@ -1515,21 +1545,21 @@ function rt(e) {
 		},
 		modules: ["library"]
 	}), e.registerThumbnailBadge({
-		id: Je,
-		component: he,
+		id: Ke,
+		component: pe,
 		order: 120
 	}), e.registerGridMenuItem({
-		id: Ye,
-		label: (e) => e.length === 1 ? "Scan for faces" : `Scan ${e.length} photos for faces`,
+		id: qe,
+		label: (t) => t.length === 1 ? e.i18n.t("Scan for faces") : e.i18n.t("Scan {count} photos for faces", { count: t.length }),
 		order: 120,
 		onClick: (e) => void G(e)
 	}), K();
-	let s = nt(() => void o.sync(), Qe), c = new Ge(e.stores.useCatalogStore.getState().photos.map((e) => e.id), Date.now() - $e), l = [], u = nt(() => {
+	let s = $e(() => void o.sync(), Xe), c = new Ue(e.stores.useCatalogStore.getState().photos.map((e) => e.id), Date.now() - Ze), l = [], u = $e(() => {
 		if (t.getState().scanning) return u.call();
 		let e = l.splice(0);
 		e.length && G(e);
-	}, Ze);
-	et = [
+	}, Ye);
+	$ = [
 		s.cancel,
 		u.cancel,
 		e.stores.useCatalogStore.subscribe((e, n) => {
@@ -1540,16 +1570,16 @@ function rt(e) {
 		}),
 		e.settings.onChange((n) => {
 			if (n === "people") return void o.reloadTable();
-			let r = t.getState().prefs, i = A((t, n) => e.settings.get(t, n));
+			let r = t.getState().prefs, i = k((t, n) => e.settings.get(t, n));
 			t.setState({ prefs: i }), (i.threshold !== r.threshold || i.minPhotos !== r.minPhotos || i.keywordForm !== r.keywordForm) && o.regroup();
 		})
 	], o.sync();
 }
-function it() {
-	for (let e of et) e();
-	et = [], Q?.dispose(), Q = null, $?.dispose(), $ = null, ye(), me();
+function tt() {
+	for (let e of $) e();
+	$ = [], Z?.dispose(), Z = null, Q?.dispose(), Q = null, _e(), fe();
 }
 //#endregion
-export { Je as BADGE_ID, Ye as MENU_ID, Ke as PANEL_ID, qe as STYLESHEET_ID, rt as activate, it as deactivate, tt as hostFor };
+export { Ke as BADGE_ID, qe as MENU_ID, We as PANEL_ID, Ge as STYLESHEET_ID, et as activate, tt as deactivate, Qe as hostFor };
 
 //# sourceMappingURL=index.js.map

@@ -15,16 +15,17 @@ export const FORGET_TIPS = {
 /** Asks in core's own choice dialogue: forget the faces, or the faces and the
  *  keywords People wrote. The last choice is the default, so it is the safer one. */
 export async function askToForget(): Promise<void> {
+  const { t } = api.i18n;
   const answer = await api.ui.choiceDialog({
-    title: "Forget all face data",
+    title: t("Forget all face data"),
     message: [
-      "People's faces and names will be deleted in this project now, and in any other project the next time it is opened, so they can't come back from there. This can't be undone; scanning the photos again finds the faces again.",
+      t("People's faces and names will be deleted in this project now, and in any other project the next time it is opened, so they can't come back from there. This can't be undone; scanning the photos again finds the faces again."),
       "",
-      "The keywords People wrote on photos can come off too. Keywords you added yourself stay.",
+      t("The keywords People wrote on photos can come off too. Keywords you added yourself stay."),
     ].join("\n"),
     choices: [
-      { value: "faces-and-keywords", label: "Forget faces and keywords", danger: true },
-      { value: "faces", label: "Forget faces", danger: true },
+      { value: "faces-and-keywords", label: t("Forget faces and keywords"), danger: true },
+      { value: "faces", label: t("Forget faces"), danger: true },
     ],
   });
   if (answer) await forgetFaceData(answer === "faces-and-keywords");
@@ -37,12 +38,13 @@ export async function askToForget(): Promise<void> {
 export function PeoplePreferences() {
   const { Button, Field, NumberInput, Section, Select, Toggle } = api.ui;
   const [, redraw] = React.useReducer((n: number) => n + 1, 0);
+  const t = api.i18n.useT();
   React.useEffect(() => api.settings.onChange(() => redraw()), []);
   const control = (f: SettingsField) => {
     const set = (v: unknown) => api.settings.set(f.key, v);
     switch (f.type) {
       case "boolean":
-        return <Toggle checked={api.settings.get<boolean>(f.key, f.default)} onChange={set} ariaLabel={f.label} />;
+        return <Toggle checked={api.settings.get<boolean>(f.key, f.default)} onChange={set} ariaLabel={t(f.label)} />;
       case "number":
         return (
           <NumberInput
@@ -51,11 +53,11 @@ export function PeoplePreferences() {
             {...(f.min !== undefined ? { min: f.min } : {})}
             {...(f.max !== undefined ? { max: f.max } : {})}
             {...(f.step !== undefined ? { step: f.step } : {})}
-            aria-label={f.label}
+            aria-label={t(f.label)}
           />
         );
       case "select":
-        return <Select value={api.settings.get<string>(f.key, f.default)} onChange={set} options={f.options} ariaLabel={f.label} />;
+        return <Select value={api.settings.get<string>(f.key, f.default)} onChange={set} options={f.options.map((o) => ({ ...o, label: t(o.label) }))} ariaLabel={t(f.label)} />;
       default:
         return null;
     }
@@ -63,13 +65,13 @@ export function PeoplePreferences() {
   return (
     <>
       {PREF_FIELDS.map((f) => (
-        <Field key={f.key} label={f.label} {...(f.hint ? { hint: f.hint } : {})}>
+        <Field key={f.key} label={t(f.label)} {...(f.hint ? { hint: t(f.hint) } : {})}>
           {control(f)}
         </Field>
       ))}
-      <Section title="Face data">
-        <Button variant="danger" title={FORGET_TIPS.open} onClick={() => void askToForget()}>
-          Forget all face data…
+      <Section title={t("Face data")}>
+        <Button variant="danger" title={t(FORGET_TIPS.open)} onClick={() => void askToForget()}>
+          {t("Forget all face data…")}
         </Button>
       </Section>
     </>

@@ -43,7 +43,8 @@ export async function forgetFaceData(keywords: boolean): Promise<void> {
     await run.people.forgetAll({ keywords });
     releasePictures();
     ui().setState({ selected: [], focus: null, mergeFrom: null, error: null });
-    api.ui.notify({ message: keywords ? "Forgot all face data and removed the People keywords." : "Forgot all face data.", tone: "success" });
+    const { t } = api.i18n;
+    api.ui.notify({ message: keywords ? t("Forgot all face data and removed the People keywords.") : t("Forgot all face data."), tone: "success" });
   } catch (e) {
     api.ui.notify({ message: message(e), tone: "error" });
   }
@@ -54,7 +55,6 @@ export function running(): Running | null {
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** The small picture of a face as an object URL, made once. */
 export function pictureUrl(people: People, ref: { photoId: string; index: number }): string | undefined {
@@ -72,7 +72,7 @@ export function pictureUrl(people: People, ref: { photoId: string; index: number
 export async function encodePicture(rgba: Uint8ClampedArray, size: number): Promise<Uint8Array> {
   const canvas = new OffscreenCanvas(size, size);
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("A face's picture couldn't be made.");
+  if (!context) throw new Error(api.i18n.t("A face's picture couldn't be made."));
   context.putImageData(new ImageData(new Uint8ClampedArray(rgba), size, size), 0, 0);
   const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.85 });
   return new Uint8Array(await blob.arrayBuffer());
@@ -89,12 +89,13 @@ export async function scanPhotos(ids: readonly string[]): Promise<void> {
   abort = controller;
   state.setState({ scanning: true, done: 0, total: ids.length, faces: 0, error: null });
   let notice: NoticeHandle | null = null;
-  const cancel = { label: "Cancel", run: () => controller.abort() };
+  const { t } = api.i18n;
+  const cancel = { label: t("Cancel"), run: () => controller.abort() };
   try {
-    notice = api.ui.notify({ message: "Reading faces", progress: 0, action: cancel });
+    notice = api.ui.notify({ message: t("Reading faces"), progress: 0, action: cancel });
     if (!(await modelsReady(run.models))) {
       state.setState({ download: 0 });
-      notice.update({ message: "Downloading the face models (about 10 MB, once)", progress: 0 });
+      notice.update({ message: t("Downloading the face models (about 10 MB, once)"), progress: 0 });
       await downloadModels(
         run.models,
         (download) => {
@@ -105,25 +106,31 @@ export async function scanPhotos(ids: readonly string[]): Promise<void> {
       );
       state.setState({ download: null });
     }
-    notice.update({ message: `Reading faces in ${plural(ids.length, "photo")}`, progress: 0 });
+    notice.update({ message: t("Reading faces in {count} photos", { count: ids.length }), progress: 0 });
     const summary = await run.people.scan(ids, {
       signal: controller.signal,
       onProgress: (p) => {
         state.setState({ done: p.done, total: p.total, faces: p.faces });
-        notice?.update({ message: `Reading faces: ${p.done} of ${p.total}, ${plural(p.faces, "face")} found`, progress: p.done / p.total });
+        notice?.update({ message: t("Reading faces: {done} of {total}, {count} faces found", { done: p.done, total: p.total, count: p.faces }), progress: p.done / p.total });
       },
     });
+    // Each sentence has one count its words agree with; another count goes in
+    // as a whole noun phrase.
+    const photos = t("{count} photos", { count: summary.scanned });
     const text = summary.cancelled
-      ? `Stopped after ${plural(summary.scanned, "photo")}: ${plural(summary.faces, "face")} found.`
+      ? t("Stopped after {photos}: {count} faces found.", { photos, count: summary.faces })
       : summary.failed > 0
-        ? `Read ${plural(summary.scanned, "photo")}, ${plural(summary.faces, "face")} found. ${plural(summary.failed, "photo")} couldn't be read: ${summary.firstError ?? "unknown reason"}`
+        ? [
+            t("Read {photos}, {count} faces found.", { photos, count: summary.faces }),
+            t("{count} photos couldn't be read: {reason}", { count: summary.failed, reason: summary.firstError ?? t("unknown reason") }),
+          ].join(" ")
         : summary.scanned === 0
-          ? "Those photos have been scanned already."
-          : `Read ${plural(summary.scanned, "photo")}: ${plural(summary.faces, "face")} found.`;
+          ? t("Those photos have been scanned already.")
+          : t("Read {photos}: {count} faces found.", { photos, count: summary.faces });
     notice.update({ message: text, tone: summary.failed > 0 ? "warning" : "success", progress: null, action: null });
   } catch (e) {
     if (controller.signal.aborted) {
-      notice?.update({ message: "Stopped.", tone: "info", progress: null, action: null });
+      notice?.update({ message: t("Stopped."), tone: "info", progress: null, action: null });
     } else {
       state.setState({ error: message(e) });
       notice?.update({ message: message(e), tone: "error", progress: null, action: null });

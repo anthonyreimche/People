@@ -122,7 +122,7 @@ export function activate(host: SafelightAPI): void {
   host.registerThumbnailBadge({ id: BADGE_ID, component: UnnamedBadge, order: 120 });
   host.registerGridMenuItem({
     id: MENU_ID,
-    label: (ids) => (ids.length === 1 ? "Scan for faces" : `Scan ${ids.length} photos for faces`),
+    label: (ids) => (ids.length === 1 ? host.i18n.t("Scan for faces") : host.i18n.t("Scan {count} photos for faces", { count: ids.length })),
     order: 120,
     onClick: (ids) => void scanPhotos(ids),
   });

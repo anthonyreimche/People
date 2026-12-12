@@ -1,0 +1,54 @@
+{
+  "{count} people seen in fewer than {min} photos": {
+    "one": "{count} person seen in fewer than {min} photos",
+    "other": "{count} people seen in fewer than {min} photos"
+  },
+  "Scan {count} photos": {
+    "one": "Scan {count} photo",
+    "other": "Scan {count} photos"
+  },
+  "Scan all {count} photos shown": {
+    "one": "Scan all {count} photo shown",
+    "other": "Scan all {count} photos shown"
+  },
+  "{done} of {total} photos, {count} faces": {
+    "one": "{done} of {total} photos, {count} face",
+    "other": "{done} of {total} photos, {count} faces"
+  },
+  "{name}: {count} faces": {
+    "one": "{name}: {count} face",
+    "other": "{name}: {count} faces"
+  },
+  "{count} faces without a name": {
+    "one": "A face without a name",
+    "other": "{count} faces without a name"
+  },
+  "Reading faces in {count} photos": {
+    "one": "Reading faces in {count} photo",
+    "other": "Reading faces in {count} photos"
+  },
+  "Reading faces: {done} of {total}, {count} faces found": {
+    "one": "Reading faces: {done} of {total}, {count} face found",
+    "other": "Reading faces: {done} of {total}, {count} faces found"
+  },
+  "{count} photos": {
+    "one": "{count} photo",
+    "other": "{count} photos"
+  },
+  "Stopped after {photos}: {count} faces found.": {
+    "one": "Stopped after {photos}: {count} face found.",
+    "other": "Stopped after {photos}: {count} faces found."
+  },
+  "Read {photos}, {count} faces found.": {
+    "one": "Read {photos}, {count} face found.",
+    "other": "Read {photos}, {count} faces found."
+  },
+  "{count} photos couldn't be read: {reason}": {
+    "one": "{count} photo couldn't be read: {reason}",
+    "other": "{count} photos couldn't be read: {reason}"
+  },
+  "Read {photos}: {count} faces found.": {
+    "one": "Read {photos}: {count} face found.",
+    "other": "Read {photos}: {count} faces found."
+  }
+}

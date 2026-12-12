@@ -56,7 +56,7 @@ export interface WorkerEngineOptions {
   times?: EngineTimes;
 }
 
-const failure = (message: string) => new Error(message);
+const failure = (message: string, values?: Readonly<Record<string, string>>) => new Error(api.i18n.t(message, values));
 
 export class WorkerEngine implements FaceEngine {
   private worker: Worker | null = null;
@@ -96,11 +96,11 @@ export class WorkerEngine implements FaceEngine {
         worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => {
           clearTimeout(timer);
           if (data.kind === "ready") resolve();
-          else reject(failure(`The face models wouldn't load: ${data.kind === "error" ? data.message : "no answer"}`));
+          else reject(failure("The face models wouldn't load: {reason}", { reason: data.kind === "error" ? data.message : api.i18n.t("no answer") }));
         };
         worker.onerror = (e) => {
           clearTimeout(timer);
-          reject(failure(`The face models' worker stopped: ${e.message || "unknown error"}`));
+          reject(failure("The face models' worker stopped: {reason}", { reason: e.message || api.i18n.t("unknown error") }));
         };
         worker.postMessage(request, [models.detector, models.recognizer]);
       });
@@ -134,12 +134,12 @@ export class WorkerEngine implements FaceEngine {
         clearTimeout(timer);
         this.pending = null;
         if (data.kind === "faces") resolve({ width: data.width, height: data.height, faces: data.faces });
-        else reject(failure(`The faces couldn't be read: ${data.message}`));
+        else reject(failure("The faces couldn't be read: {reason}", { reason: data.message }));
       };
       worker.onerror = (e) => {
         clearTimeout(timer);
         this.stop();
-        reject(failure(`The face models' worker stopped: ${e.message || "unknown error"}`));
+        reject(failure("The face models' worker stopped: {reason}", { reason: e.message || api.i18n.t("unknown error") }));
       };
       const request: WorkerRequest = { kind: "scan", id, frame: frame.data, width: frame.width, height: frame.height, settings };
       worker.postMessage(request, [frame.data.buffer]);

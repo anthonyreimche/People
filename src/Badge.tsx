@@ -9,6 +9,7 @@ import { ui } from "./store";
 export function UnnamedBadge({ photo }: ThumbnailBadgeProps) {
   const on = ui()((s) => s.prefs.badge);
   const count = ui()((s) => s.view.unnamedFaces.get(photo.id) ?? 0);
+  const t = api.i18n.useT();
   if (!on || count === 0) return null;
-  return <api.components.ThumbnailBadge title={`${count === 1 ? "A face" : `${count} faces`} without a name`}>{`☺ ${count}`}</api.components.ThumbnailBadge>;
+  return <api.components.ThumbnailBadge title={t("{count} faces without a name", { count })}>{`☺ ${count}`}</api.components.ThumbnailBadge>;
 }

@@ -25,6 +25,7 @@ import type {
   SettingsContribution,
   ThumbnailBadgeContribution,
 } from "../../src/safelight";
+import en from "../../locales/en.json";
 
 export interface Notice {
   options: NoticeOptions;
@@ -64,12 +65,45 @@ export interface Rig {
   /** Every renderPhotoFloatFrame call made. */
   renders: { id: string; params: unknown; options: unknown }[];
   frames: Map<string, { data: Float32Array; width: number; height: number }>;
+  /** Every key the extension asked api.i18n for, in any language. */
+  askedKeys: Set<string>;
+}
+
+/** A locale file's message: text, or plural forms picked by `count`. */
+export type Message = string | Readonly<{ other: string } & Partial<Record<string, string>>>;
+
+/** Fills `{name}` placeholders and picks a plural form the way core does. */
+function format(message: Message, values: Readonly<Record<string, string | number>> | undefined, language: string): string {
+  const count = values?.count;
+  const text =
+    typeof message === "string"
+      ? message
+      : typeof count === "number"
+        ? (message[`=${count}`] ?? message[new Intl.PluralRules(language).select(count)] ?? message.other)
+        : message.other;
+  return text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 }
 
 export const photo = (id: string, extra: Partial<CatalogPhoto> = {}): CatalogPhoto =>
   ({ id, filename: `${id}.jpg`, keywords: [], thumbnailUrl: `blob:${id}`, dateImported: Date.now(), ...extra }) as CatalogPhoto;
 
-export function fakeApi(photos: CatalogPhoto[] = []): Rig {
+export function fakeApi(
+  photos: CatalogPhoto[] = [],
+  {
+    language = "en",
+    messages = {},
+  }: {
+    language?: string;
+    /** The language's locale file; a key it lacks falls back to en.json, then to the key. */
+    messages?: Readonly<Record<string, Message>>;
+  } = {},
+): Rig {
+  const askedKeys = new Set<string>();
+  const english: Readonly<Record<string, Message>> = en;
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    askedKeys.add(key);
+    return format(messages[key] ?? english[key] ?? key, values, language);
+  };
   const panels: PanelContribution[] = [];
   const badges: ThumbnailBadgeContribution[] = [];
   const menu: GridMenuItemContribution[] = [];
@@ -148,6 +182,13 @@ export function fakeApi(photos: CatalogPhoto[] = []): Rig {
     registerThumbnailBadge: (c: ThumbnailBadgeContribution) => void badges.push(c),
     registerGridMenuItem: (c: GridMenuItemContribution) => void menu.push(c),
     registerGridFilter: (c: GridFilterContribution) => void filters.push(c),
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     components: {
       Dialog: ({ title, children, footer, onSubmit }: { title?: React.ReactNode; children?: React.ReactNode; footer?: React.ReactNode; onSubmit?(): void }) =>
         React.createElement("div", { role: "dialog", "aria-label": String(title), "data-submit": onSubmit ? "yes" : "no" }, children, footer),
@@ -261,6 +302,7 @@ export function fakeApi(photos: CatalogPhoto[] = []): Rig {
     answers,
     choices,
     groups,
+    askedKeys,
     get dialogs() {
       return state.dialogs;
     },

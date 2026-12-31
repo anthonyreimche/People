@@ -5,9 +5,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { attach, detach } from "../src/actions";
+import { attach, detach, pictureUrl, scanPhotos } from "../src/actions";
 import { modelFiles } from "../src/models";
-import { PeoplePanel } from "../src/Panel";
+import { CLASSES, PeoplePanel, TIPS } from "../src/Panel";
 import { initRuntime } from "../src/rt";
 import { resetUi, ui } from "../src/store";
 import { fakeApi, photo, type Rig as ApiRig } from "./support/fake-api";
@@ -43,6 +43,53 @@ async function scanned() {
   await act(async () => void (await people.people.scan(people.ids)));
   sync();
 }
+
+describe("a photo whose file was saved again", () => {
+  async function annaLost() {
+    await scanned();
+    await act(async () => void (await people.people.name(people.people.view.unnamed[0].key, "Anna")));
+    people.save("p1", [{ look: 7 }]);
+    for (const f of [...api.files.values()]) f.kept = true;
+    await act(async () => void (await scanPhotos(["p1", "p2"])));
+    sync();
+  }
+
+  it("is offered to Scan all shown", async () => {
+    await scanned();
+    people.save("p2", [{ look: 0 }]);
+    mount();
+    expect(screen.getByRole("button", { name: "Scan all 1 photo shown" })).toBeTruthy();
+  });
+
+  it("says in the notice whose name was kept without a clear match", async () => {
+    await annaLost();
+    expect(api.notices.at(-1)?.updates.at(-1)).toMatchObject({
+      message: "Read 1 photo: 1 face found. Names kept on changed photos without a clear match: Anna.",
+      tone: "warning",
+    });
+  });
+
+  it("marks the face from before, and says on hover why it is there", async () => {
+    await annaLost();
+    const anna = people.people.view.named[0];
+    act(() => ui().setState({ focus: anna.key }));
+    mount();
+    const marked = screen.getAllByTitle(TIPS.earlier);
+    expect(marked).toHaveLength(1);
+    expect(marked[0].className).toContain(CLASSES.tileEarlier);
+  });
+
+  it("shows the picture of the face there now", async () => {
+    await scanned();
+    vi.mocked(URL.createObjectURL).mockImplementation(((n) => () => `blob:${n++}`)(0));
+    const first = pictureUrl(people.people, { photoId: "p1", index: 0 });
+    expect(pictureUrl(people.people, { photoId: "p1", index: 0 })).toBe(first);
+    people.save("p1", [{ look: 0 }]);
+    await act(async () => void (await people.people.scan(["p1"])));
+    expect(pictureUrl(people.people, { photoId: "p1", index: 0 })).not.toBe(first);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(first);
+  });
+});
 
 describe("the scan button", () => {
   it("is off with nothing selected and names the selection's size when something is", () => {

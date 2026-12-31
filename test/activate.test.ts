@@ -5,7 +5,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import manifest from "../safelight.json";
-import { BADGE_ID, MENU_ID, PANEL_ID, STYLESHEET_ID, activate, deactivate } from "../src/index";
+import { BADGE_ID, MENU_ID, PANEL_ID, STYLESHEET_ID, activate, deactivate, hostFor } from "../src/index";
 import { FILTER_ID } from "../src/filter";
 import { PREF_FIELDS } from "../src/prefs";
 import { ui } from "../src/store";
@@ -32,7 +32,7 @@ describe("activate", () => {
   it("is built for Safelight 3.2.11, which has the model download and reads its translations", () => {
     expect(manifest.minAppVersion).toBe("3.2.11");
     expect(manifest.license).toBe("GPL-3.0-or-later");
-    expect(manifest.version).toBe("1.2.1");
+    expect(manifest.version).toBe("1.2.2");
   });
 
   it("registers preferences for every taste, each with its usual choice", () => {
@@ -69,6 +69,27 @@ describe("activate", () => {
     const css = rig.stylesheets.find((s) => s.id === STYLESHEET_ID)?.css ?? "";
     expect(css).toContain("var(--");
     expect(css).not.toMatch(/#[0-9a-f]{3,6}\b|rgba?\(/i);
+  });
+});
+
+describe("a photo whose file was saved again", () => {
+  it("is told by what Safelight says of its contents, not of a file read again unchanged", () => {
+    const rig = fakeApi([photo("p1"), photo("p2")]);
+    const host = hostFor(rig.api);
+    expect(host.contentsRevision("p1")).toBeUndefined();
+    const change = (fileRevision: string) => rig.catalog.set(rig.catalog.photos.map((p) => (p.id === "p1" ? { ...p, fileRevision } : p)));
+    change("c7028d94d949fde5");
+    expect(host.contentsRevision("p1")).toBeUndefined();
+    change("05bc46639c409371.mybb2exm");
+    expect(host.contentsRevision("p1")).toBe("05bc46639c409371.mybb2exm");
+    expect(host.contentsRevision("p2")).toBeUndefined();
+    expect(host.contentsRevision("gone")).toBeUndefined();
+  });
+
+  it("is left as it was on a Safelight that can't tell", () => {
+    const rig = fakeApi([photo("p1", { fileRevision: "05bc46639c409371.mybb2exm" } as object)]);
+    const catalog = { ...rig.api.catalog, contentsRevision: undefined };
+    expect(hostFor({ ...rig.api, catalog } as typeof rig.api).contentsRevision("p1")).toBeUndefined();
   });
 });
 

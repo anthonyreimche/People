@@ -16,7 +16,7 @@ import { People, type PeopleHost } from "./people";
 import { PeoplePanel, peopleCss } from "./Panel";
 import { PREF_FIELDS, readPrefs } from "./prefs";
 import { initRuntime } from "./rt";
-import type { SafelightAPI } from "./safelight";
+import type { CatalogPhoto, SafelightAPI } from "./safelight";
 import { resetUi, ui } from "./store";
 import { TABLE_KEY, parseTable } from "./table";
 import { ImportQueue } from "./watch";
@@ -37,10 +37,26 @@ let running: People | null = null;
 let grouping: ReturnType<typeof workerClusterer> | null = null;
 let stops: (() => void)[] = [];
 
+/** What Safelight 3.3.1 adds; older ones can't tell a photo's file was saved again. */
+interface Contents {
+  contentsRevision?(photo: CatalogPhoto): string | undefined;
+}
+
 export function hostFor(host: SafelightAPI): PeopleHost {
   const catalog = () => host.stores.useCatalogStore.getState();
+  let byId: { photos: readonly CatalogPhoto[]; map: Map<string, CatalogPhoto> } | null = null;
+  const photo = (id: string): CatalogPhoto | undefined => {
+    const { photos } = catalog();
+    if (byId?.photos !== photos) byId = { photos, map: new Map(photos.map((p) => [p.id, p])) };
+    return byId.map.get(id);
+  };
   return {
     photoIds: () => catalog().photos.map((p) => p.id),
+    contentsRevision: (id) => {
+      const known = photo(id);
+      const contents: SafelightAPI["catalog"] & Contents = host.catalog;
+      return known && contents.contentsRevision?.(known);
+    },
     readData: (id) => host.develop.getPhotoData(PHOTO_DATA_KEY, id),
     writeData: (id, bytes) => host.develop.putPhotoData(PHOTO_DATA_KEY, bytes, id),
     frame: async (id) => {

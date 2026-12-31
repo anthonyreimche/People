@@ -47,6 +47,26 @@ describe("photo faces", () => {
     for (const cut of [10, 30, 100, bytes.length - 1]) expect(decodePhotoFaces(bytes.slice(0, cut)), `cut at ${cut}`).toBeNull();
   });
 
+  it("keeps which contents of the file the faces were found in, and which face is from before", () => {
+    const changed: PhotoFaces = { ...photo, contents: "c7028d94d949fde5.mybb2eqc", faces: [stored(0, 40), { ...stored(7, 3), earlier: true }] };
+    const bytes = encodePhotoFaces(changed);
+    expect(decodePhotoFaces(bytes)).toEqual(changed);
+    expect(decodePhotoFaces(bytes.slice(0, bytes.length - 1))).toBeNull();
+    expect(decodePhotoFaces(encodePhotoFaces({ ...photo, contents: "size.f03k" }))?.contents).toBe("size.f03k");
+  });
+
+  it("keeps a photo whose file never changed as 1.2.1 did, to the byte", () => {
+    const bytes = encodePhotoFaces(photo);
+    const perFace = 14 * 4 + 12 + 128 * 4;
+    expect(bytes.length).toBe(4 + 2 + photo.model.length + 2 + photo.epoch.length + 12 + 3 * perFace + 40 + 0 + 1234);
+    expect(decodePhotoFaces(bytes)?.contents).toBeUndefined();
+  });
+
+  it("lets go of a face from before that no longer has anyone", () => {
+    const bytes = encodePhotoFaces({ ...photo, faces: [stored(7, 0), { ...stored(0, 9), earlier: true }] });
+    expect(decodePhotoFaces(bytes)?.faces.map((f) => f.person)).toEqual([7]);
+  });
+
   it("keeps the epoch it was written under", () => {
     expect(decodePhotoFaces(encodePhotoFaces({ ...photo, epoch: "another" }))?.epoch).toBe("another");
   });

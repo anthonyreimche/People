@@ -13,6 +13,8 @@ import { look } from "./embeddings";
 export interface Seen {
   /** Which person this face looks like: 0, 1, 2 …; `wobble` strays from their look. */
   look: number;
+  /** Its description, when that isn't a plain look at one person (embeddings.ts). */
+  embedding?: Float32Array;
   wobble?: number;
   variant?: number;
   score?: number;
@@ -24,6 +26,10 @@ export interface Rig {
   engine: FaceEngine & { scans: number; dispose: () => void; disposed: boolean; fail: (message: string | null) => void; hold: Promise<void> | null };
   /** What each photo shows, by id; edit before scanning. */
   shows: Map<string, Seen[]>;
+  /** What Safelight tells each photo's contents apart by, once its file was saved over. */
+  contents: Map<string, string>;
+  /** Another program saves other faces over a photo's file. */
+  save(photoId: string, faces: Seen[]): void;
   data: Map<string, Uint8Array>;
   /** Keywords on each photo now, and every call that changed them. */
   keywords: Map<string, Set<string>>;
@@ -43,6 +49,8 @@ export interface Rig {
 export function rig(photoCount: number, prefs: Partial<Prefs> = {}, cluster?: ClusterRunner): Rig {
   const ids = Array.from({ length: photoCount }, (_, i) => `p${i + 1}`);
   const shows = new Map<string, Seen[]>();
+  const contents = new Map<string, string>();
+  let saves = 0;
   const data = new Map<string, Uint8Array>();
   const keywords = new Map<string, Set<string>>(ids.map((id) => [id, new Set()]));
   const calls: string[] = [];
@@ -67,7 +75,7 @@ export function rig(photoCount: number, prefs: Partial<Prefs> = {}, cluster?: Cl
         box: { x: 10 * i, y: 5, w: 40, h: 40 },
         landmarks: Array.from({ length: 10 }, (_, k) => k),
         score: s.score ?? 0.9,
-        embedding: look(s.look, s.wobble ?? 0.1, s.variant ?? 0),
+        embedding: s.embedding ?? look(s.look, s.wobble ?? 0.1, s.variant ?? 0),
         crop: new Uint8ClampedArray(64 * 64 * 4),
       }));
       return { width: 1000, height: 500, faces };
@@ -79,6 +87,7 @@ export function rig(photoCount: number, prefs: Partial<Prefs> = {}, cluster?: Cl
 
   const host: PeopleHost = {
     photoIds: () => ids,
+    contentsRevision: (id) => contents.get(id),
     readData: async (id) => data.get(id) ?? null,
     writeData: (id, bytes) => void (bytes ? data.set(id, bytes) : data.delete(id)),
     group: async (label, run, hooks) => {
@@ -104,7 +113,11 @@ export function rig(photoCount: number, prefs: Partial<Prefs> = {}, cluster?: Cl
   };
 
   const people = new People(host, engine, (v) => views.push(v), undefined, cluster);
-  return { people, host, engine, shows, data, keywords, calls, groups, steps, prefs: merged, table: () => parseTable(saved), views, undrawable, ids };
+  const save = (id: string, faces: Seen[]) => {
+    shows.set(id, faces);
+    contents.set(id, `c7028d94d949fde5.${++saves}`);
+  };
+  return { people, host, engine, shows, contents, save, data, keywords, calls, groups, steps, prefs: merged, table: () => parseTable(saved), views, undrawable, ids };
 }
 
 export const EMBEDDING = EMBEDDING_SIZE;

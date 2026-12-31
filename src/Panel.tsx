@@ -23,6 +23,7 @@ export const CLASSES = {
   faces: `${P}-faces`,
   tile: `${P}-tile`,
   tileImage: `${P}-tile-image`,
+  tileEarlier: `${P}-tile-earlier`,
   tileRemove: `${P}-tile-remove`,
 } as const;
 
@@ -41,6 +42,7 @@ export const TIPS = {
   ignore: "Set this person aside: they leave the list and the grid marker.",
   restore: "Put this person back in the list.",
   notThis: "Not this person: take this face out of the group.",
+  earlier: "Found before this photo's file changed. No face in the photo now is clearly this person, so the name was kept. Take it out if they are no longer in the photo.",
 } as const;
 
 /** The panel's layout, as plain CSS (the app's Tailwind build never scans an
@@ -57,6 +59,7 @@ export function peopleCss(t: UITokens): string {
 :where(.${C.faces}) { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: 0.25rem; max-height: 14rem; overflow-y: auto; }
 :where(.${C.tile}) { position: relative; aspect-ratio: 1; }
 :where(.${C.tileImage}) { display: block; width: 100%; height: 100%; border-radius: 3px; object-fit: cover; border: 1px solid ${t.border}; }
+:where(.${C.tileEarlier}) { opacity: 0.5; }
 :where(.${C.tile} .${C.tileRemove}) { position: absolute; top: 2px; right: 2px; opacity: 0; }
 .${C.tile} .${C.tileRemove} { background: ${t.surface0}; }
 .${C.tile} .${C.tileRemove}:hover { background: ${t.labelRed}; color: ${t.white}; }
@@ -232,9 +235,10 @@ export function PeoplePanel() {
               <div className={C.faces}>
                 {focused.faces.slice(0, 120).map((f) => {
                   const url = run ? pictureUrl(run.people, f) : undefined;
+                  const earlier = run?.people.face(f)?.earlier === true;
                   return (
                     <div className={C.tile} key={`${f.photoId}:${f.index}`}>
-                      {url && <img className={C.tileImage} src={url} alt="" />}
+                      {url && <img className={earlier ? `${C.tileImage} ${C.tileEarlier}` : C.tileImage} src={url} alt="" title={earlier ? t(TIPS.earlier) : undefined} />}
                       <Button
                         variant="ghost"
                         size="icon"

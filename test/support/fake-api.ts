@@ -207,6 +207,8 @@ export function fakeApi(
       },
     },
     catalog: {
+      // As core's, from 3.3.1.
+      contentsRevision: ({ fileRevision }: { fileRevision?: string }) => (fileRevision?.includes(".") ? fileRevision : undefined),
       getLook: async (id: string) => ({ params: { look: id }, paramBag: { bag: id } }),
       useTargetPhotos,
       useVisiblePhotos: () => catalog((s) => s.photos),

@@ -16,7 +16,7 @@ export interface Running {
 
 let current: Running | null = null;
 let abort: AbortController | null = null;
-const pictures = new Map<string, string>();
+const pictures = new Map<string, { picture: Uint8Array; url: string }>();
 
 export function attach(running: Running): void {
   current = running;
@@ -31,7 +31,7 @@ export function detach(): void {
 
 /** Lets go of the face pictures made so far: they are of faces no longer kept. */
 export function releasePictures(): void {
-  for (const url of pictures.values()) URL.revokeObjectURL(url);
+  for (const { url } of pictures.values()) URL.revokeObjectURL(url);
   pictures.clear();
 }
 
@@ -56,15 +56,17 @@ export function running(): Running | null {
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** The small picture of a face as an object URL, made once. */
+/** The small picture of a face as an object URL, made once, and again when the
+ *  photo's faces are read again. */
 export function pictureUrl(people: People, ref: { photoId: string; index: number }): string | undefined {
   const key = `${ref.photoId}:${ref.index}`;
+  const picture = people.face(ref)?.picture;
+  if (!picture?.length) return undefined;
   const known = pictures.get(key);
-  if (known) return known;
-  const face = people.face(ref);
-  if (!face || face.picture.length === 0) return undefined;
-  const url = URL.createObjectURL(new Blob([face.picture.slice()], { type: "image/jpeg" }));
-  pictures.set(key, url);
+  if (known?.picture === picture) return known.url;
+  if (known) URL.revokeObjectURL(known.url);
+  const url = URL.createObjectURL(new Blob([picture.slice()], { type: "image/jpeg" }));
+  pictures.set(key, { picture, url });
   return url;
 }
 
@@ -127,7 +129,8 @@ export async function scanPhotos(ids: readonly string[]): Promise<void> {
         : summary.scanned === 0
           ? t("Those photos have been scanned already.")
           : t("Read {photos}: {count} faces found.", { photos, count: summary.faces });
-    notice.update({ message: text, tone: summary.failed > 0 ? "warning" : "success", progress: null, action: null });
+    const kept = summary.unmatched.length > 0 ? [t("Names kept on changed photos without a clear match: {names}.", { names: summary.unmatched.join(", ") })] : [];
+    notice.update({ message: [text, ...kept].join(" "), tone: summary.failed > 0 || kept.length > 0 ? "warning" : "success", progress: null, action: null });
   } catch (e) {
     if (controller.signal.aborted) {
       notice?.update({ message: t("Stopped."), tone: "info", progress: null, action: null });

@@ -9,10 +9,16 @@
 // person has named, merged or set aside is held to its person (table.ts).
 // Naming writes the person's keyword to each photo they are in, so the grid,
 // the Keywords panel and the files carry the names.
+//
+// A photo whose file another program saved over counts as not scanned. Its next
+// scan gives the people it had to the faces that clearly are theirs (match.ts); a
+// name with no such face stays on the face it was given to, kept as an earlier
+// one, until the person gives it to another or takes it off.
 
 import { WINDOW_PACING, addFaces, clusterFaces, faceKey, groupOf, similarity, withoutFaces, type FaceRef, type Group, type Pacing } from "./cluster";
 import type { Frame, FaceEngine } from "./faces/engine";
 import { CROP_SIZE, SCAN_DEFAULTS } from "./faces/pipeline";
+import { matchFaces } from "./match";
 import { MODEL_VERSION } from "./models";
 import { decodePhotoFaces, encodePhotoFaces, type PhotoFaces, type StoredFace } from "./data/photo-faces";
 import { personKeyword, type Prefs } from "./prefs";
@@ -21,6 +27,9 @@ import { addPerson, newEpoch, type KeywordForm, findByName, removePerson, update
 export interface PeopleHost {
   /** Every photo's id, in the catalogue's order. */
   photoIds(): string[];
+  /** Names the contents another program saved over a photo's file; undefined for
+   *  the file as it was imported, and on Safelight before 3.3.1. */
+  contentsRevision(photoId: string): string | undefined;
   readData(photoId: string): Promise<Uint8Array | null>;
   /** Keeps the faces with the photo; null forgets them. */
   writeData(photoId: string, bytes: Uint8Array | null): void;
@@ -79,6 +88,9 @@ export interface ScanSummary {
   /** The reason the first photo failed, when any did. */
   firstError: string | null;
   cancelled: boolean;
+  /** The names kept on photos read again whose file had changed, though no face
+   *  there is clearly theirs. */
+  unmatched: string[];
 }
 
 /** Makes the groups by looks of faces that have none: off the window's thread
@@ -89,8 +101,8 @@ export type ClusterRunner = (faces: readonly FaceRef[], threshold: number) => Pr
 interface Snapshot {
   epoch: string;
   table: PeopleTable;
-  /** Each photo's faces' people. */
-  persons: Map<string, number[]>;
+  /** Each photo's faces, and their people then. */
+  photos: Map<string, { faces: readonly StoredFace[]; persons: number[] }>;
 }
 
 export const EMPTY_VIEW: PeopleView = { named: [], unnamed: [], ignored: [], hidden: 0, unnamedFaces: new Map(), scannedPhotos: 0 };
@@ -163,8 +175,10 @@ export class People {
     await this.regroup();
   }
 
+  /** Whether the photo's faces are known, as its file is now. */
   isScanned(photoId: string): boolean {
-    return this.photos.has(photoId);
+    const kept = this.photos.get(photoId);
+    return kept !== undefined && kept.contents === this.host.contentsRevision(photoId);
   }
 
   get busy(): boolean {
@@ -176,18 +190,19 @@ export class People {
     return this.photos.get(ref.photoId)?.faces[ref.index];
   }
 
-  /** Scans the photos that haven't been, one at a time, the next one being
+  /** Scans the photos that haven't been, or whose file changed since, one at a time, the next one being
    *  drawn while this one is read. */
   async scan(ids: readonly string[], opts: { signal?: AbortSignal; onProgress?: (p: ScanProgress) => void } = {}): Promise<ScanSummary> {
     if (this.scanning) throw new Error("People is already scanning.");
     this.scanning = true;
     await this.stale();
-    const summary: ScanSummary = { scanned: 0, alreadyScanned: 0, failed: 0, faces: 0, firstError: null, cancelled: false };
+    const summary: ScanSummary = { scanned: 0, alreadyScanned: 0, failed: 0, faces: 0, firstError: null, cancelled: false, unmatched: [] };
     const todo = unique(ids).filter((id) => {
-      const had = this.photos.has(id);
+      const had = this.isScanned(id);
       if (had) summary.alreadyScanned++;
       return !had;
     });
+    const again = todo.filter((id) => this.photos.has(id));
     const fresh: FaceRef[] = [];
     const prefs = this.host.prefs();
     const settings = { ...SCAN_DEFAULTS, minScore: prefs.minScore };
@@ -195,11 +210,13 @@ export class People {
       summary.failed++;
       summary.firstError ??= e instanceof Error ? e.message : String(e);
     };
-    const draw = (id: string): Promise<Frame | Error> =>
-      this.host.frame(id).then(
-        (f) => f ?? new Error("Safelight couldn't draw the photo."),
+    const draw = (id: string): Promise<{ frame: Frame; contents: string | undefined } | Error> => {
+      const contents = this.host.contentsRevision(id);
+      return this.host.frame(id).then(
+        (frame) => (frame ? { frame, contents } : new Error("Safelight couldn't draw the photo.")),
         (e: unknown) => (e instanceof Error ? e : new Error(String(e))),
       );
+    };
     let engineFailures = 0;
     try {
       let upcoming = todo.length ? draw(todo[0]) : null;
@@ -209,16 +226,16 @@ export class People {
           break;
         }
         const id = todo[i];
-        const frame = (await upcoming) ?? (await draw(id));
+        const drawn = (await upcoming) ?? (await draw(id));
         upcoming = i + 1 < todo.length ? draw(todo[i + 1]) : null;
-        if (frame instanceof Error) {
-          fail(frame);
+        if (drawn instanceof Error) {
+          fail(drawn);
         } else {
           try {
-            const refs = await this.readPhoto(id, frame, settings);
-            fresh.push(...refs);
+            const read = await this.readPhoto(id, drawn.frame, drawn.contents, settings);
+            fresh.push(...read.fresh);
             summary.scanned++;
-            summary.faces += refs.length;
+            summary.faces += read.found;
             engineFailures = 0;
           } catch (e) {
             fail(e);
@@ -237,10 +254,13 @@ export class People {
     } finally {
       this.scanning = false;
     }
+    summary.unmatched = this.namesOnEarlierFaces(again.filter((id) => this.isScanned(id)));
     return summary;
   }
 
-  private async readPhoto(id: string, frame: Frame, settings: typeof SCAN_DEFAULTS): Promise<FaceRef[]> {
+  /** Finds the photo's faces and keeps them. `fresh`: the ones that weren't in it
+   *  before, which is all of them in a photo not scanned yet. */
+  private async readPhoto(id: string, frame: Frame, contents: string | undefined, settings: typeof SCAN_DEFAULTS): Promise<{ found: number; fresh: FaceRef[] }> {
     const result = await this.engine.scan(frame, settings);
     const { width, height } = result;
     const faces: StoredFace[] = [];
@@ -254,11 +274,50 @@ export class People {
         embedding: f.embedding,
       });
     }
-    const kept: PhotoFaces = { model: MODEL_VERSION, epoch: this.table.epoch, width, height, faces };
-    this.photos.set(id, kept);
+    const refs = faces.map((f, index) => ({ photoId: id, index, embedding: f.embedding }));
+    const before = this.photos.get(id);
+    const known = before ? this.carryOver(before.faces, faces) : null;
+    this.photos.set(id, { model: MODEL_VERSION, epoch: this.table.epoch, contents, width, height, faces });
     this.persist(id);
     this.checked.add(id);
-    return faces.map((f, index) => ({ photoId: id, index, embedding: f.embedding }));
+    if (!before || !known) return { found: refs.length, fresh: refs };
+    // The view still names the faces that were here, which no command may take for these.
+    if (this.auto) {
+      this.auto = withoutFaces(this.auto, new Set(before.faces.map((_, index) => faceKey({ photoId: id, index }))));
+      const unnamed = refs.filter((r) => known.has(r.index) && !this.isKnown(faces[r.index].person));
+      await addFaces(this.auto, unnamed, this.host.prefs().threshold, this.pacing);
+    }
+    await this.refreshView();
+    return { found: refs.length, fresh: refs.filter((r) => !known.has(r.index)) };
+  }
+
+  /** Gives the people of a photo's faces before its file changed to the faces
+   *  found in it now, and adds an earlier face for each name left without one.
+   *  Returns the indexes of the faces that were there before. */
+  private carryOver(before: readonly StoredFace[], faces: StoredFace[]): Set<number> {
+    const known = new Set<number>();
+    const candidates = before.filter((f) => f.person || !f.earlier);
+    matchFaces(candidates, faces, this.host.prefs().threshold).forEach((match, index) => {
+      if (match === null) return;
+      faces[index].person = candidates[match].person;
+      known.add(index);
+    });
+    const here = new Set(faces.map((f) => f.person));
+    for (const f of candidates) {
+      if (here.has(f.person) || !this.table.people.some((p) => p.id === f.person && p.name !== null)) continue;
+      here.add(f.person);
+      faces.push({ ...f, earlier: true });
+    }
+    return known;
+  }
+
+  private isKnown(person: number): boolean {
+    return this.table.people.some((p) => p.id === person);
+  }
+
+  private namesOnEarlierFaces(photoIds: readonly string[]): string[] {
+    const people = new Set(photoIds.flatMap((id) => this.photos.get(id)?.faces.filter((f) => f.earlier).map((f) => f.person) ?? []));
+    return this.table.people.flatMap((p) => (people.has(p.id) && p.name !== null ? [p.name] : []));
   }
 
   /** New faces: one that matches a named person is that person's (and gets
@@ -295,7 +354,10 @@ export class People {
     } else {
       rest.push(...fresh);
     }
-    if (this.auto) await addFaces(this.auto, rest, prefs.threshold, this.pacing);
+    if (this.auto) {
+      const grouped = new Set(this.auto.flatMap((g) => g.faces.map(faceKey)));
+      await addFaces(this.auto, rest.filter((f) => !grouped.has(faceKey(f))), prefs.threshold, this.pacing);
+    }
     await this.refreshView();
   }
 
@@ -324,7 +386,13 @@ export class People {
         touched.add(r.photoId);
       }
     }
-    for (const id of touched) this.persist(id);
+    for (const id of touched) {
+      // An earlier face has done its work once one in the photo has its person.
+      const faces = this.photos.get(id)?.faces ?? [];
+      const here = new Set(faces.filter((f) => !f.earlier).map((f) => f.person));
+      for (const f of faces) if (f.earlier && here.has(f.person)) f.person = 0;
+      this.persist(id);
+    }
     // The faces leave their groups by looks; the others stay as they were, not grouped again.
     if (this.auto) this.auto = withoutFaces(this.auto, new Set(faces.map(faceKey)));
   }
@@ -368,12 +436,12 @@ export class People {
   }
 
   private snapshot(photoIds: readonly string[]): Snapshot {
-    const persons = new Map<string, number[]>();
+    const photos: Snapshot["photos"] = new Map();
     for (const id of photoIds) {
-      const kept = this.photos.get(id);
-      if (kept) persons.set(id, kept.faces.map((f) => f.person));
+      const faces = this.photos.get(id)?.faces;
+      if (faces) photos.set(id, { faces, persons: faces.map((f) => f.person) });
     }
-    return { epoch: this.table.epoch, table: this.table, persons };
+    return { epoch: this.table.epoch, table: this.table, photos };
   }
 
   /** Puts People's records back as a snapshot had them (on undo and redo of the
@@ -381,11 +449,13 @@ export class People {
   private async putBack(s: Snapshot): Promise<void> {
     if (s.epoch !== this.table.epoch) return;
     this.saveTable({ ...s.table, next: Math.max(s.table.next, this.table.next) });
-    for (const [id, persons] of s.persons) {
+    for (const [id, { faces, persons }] of s.photos) {
       const kept = this.photos.get(id);
       if (!kept) continue;
-      persons.forEach((person, i) => {
-        if (kept.faces[i]) kept.faces[i].person = person;
+      // A photo read again since holds other faces than the snapshot's.
+      const then = kept.faces === faces ? faces.map((_, i) => i) : matchFaces(faces.map((f, i) => ({ embedding: f.embedding, person: persons[i] })), kept.faces, this.host.prefs().threshold);
+      then.forEach((was, i) => {
+        if (was !== null) kept.faces[i].person = persons[was];
       });
       this.persist(id);
     }
@@ -439,7 +509,7 @@ export class People {
       kept.faces.forEach((f, index) => {
         const ref = { photoId, index, embedding: f.embedding };
         if (f.person && known.has(f.person)) pinned.set(f.person, [...(pinned.get(f.person) ?? []), ref]);
-        else loose.push(ref);
+        else if (!f.earlier) loose.push(ref);
       });
     }
     const made = this.auto ?? (await this.cluster(loose, prefs.threshold));
@@ -591,8 +661,9 @@ export class People {
     await this.refreshView();
   }
 
-  /** Takes one face out of its person or group, on its own and unnamed. A
-   *  person's keyword leaves the photo unless another of its faces is theirs. */
+  /** Takes one face out of its person or group, on its own and unnamed; one from
+   *  before the photo's file changed goes for good. A person's keyword leaves the
+   *  photo unless another of its faces is theirs. */
   async removeFace(ref: Pick<FaceRef, "photoId" | "index">): Promise<void> {
     if (await this.stale()) return;
     const view = [...this.view.named, ...this.view.unnamed, ...this.view.ignored].find((v) =>
@@ -602,9 +673,13 @@ export class People {
     const stays = view.faces.some((f) => f.photoId === ref.photoId && f.index !== ref.index);
     const keyword = view.keyword;
     await this.undoable(`removal of a face from ${view.name ? `“${view.name}”` : "an unnamed person"}`, [ref.photoId], async () => {
-      const made = addPerson(this.table, { name: null, ignored: false });
-      this.saveTable(made.table);
-      this.pin([ref], made.id);
+      if (this.face(ref)?.earlier) {
+        this.pin([ref], 0);
+      } else {
+        const made = addPerson(this.table, { name: null, ignored: false });
+        this.saveTable(made.table);
+        this.pin([ref], made.id);
+      }
       if (keyword && !stays) await this.takeOff([ref.photoId], [keyword]);
     });
     await this.refreshView();

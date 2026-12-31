@@ -26,6 +26,7 @@
   "Set this person aside: they leave the list and the grid marker.": "Diese Person zurückstellen: Sie verschwindet aus der Liste und von der Markierung im Raster.",
   "Put this person back in the list.": "Diese Person wieder in die Liste aufnehmen.",
   "Not this person: take this face out of the group.": "Nicht diese Person: dieses Gesicht aus der Gruppe nehmen.",
+  "Found before this photo's file changed. No face in the photo now is clearly this person, so the name was kept. Take it out if they are no longer in the photo.": "Vor der Änderung der Datei dieses Fotos gefunden. Kein Gesicht auf dem jetzigen Foto ist eindeutig diese Person, daher wurde der Name behalten. Entfernen Sie es, wenn sie nicht mehr auf dem Foto ist.",
   "Unnamed": "Unbenannt",
   "Restore": "Wiederherstellen",
   "Merge": "Zusammenführen",
@@ -110,6 +111,7 @@
     "one": "{photos} gelesen: {count} Gesicht gefunden.",
     "other": "{photos} gelesen: {count} Gesichter gefunden."
   },
+  "Names kept on changed photos without a clear match: {names}.": "Namen auf geänderten Fotos ohne eindeutige Übereinstimmung behalten: {names}.",
   "Stopped.": "Angehalten.",
   "The face models took too long to load.": "Das Laden der Gesichtsmodelle hat zu lange gedauert.",
   "The face models wouldn't load: {reason}": "Die Gesichtsmodelle ließen sich nicht laden: {reason}",

@@ -26,6 +26,7 @@
   "Set this person aside: they leave the list and the grid marker.": "Mettre cette personne de côté : elle quitte la liste et le marqueur de la grille.",
   "Put this person back in the list.": "Remettre cette personne dans la liste.",
   "Not this person: take this face out of the group.": "Pas cette personne : retirer ce visage du groupe.",
+  "Found before this photo's file changed. No face in the photo now is clearly this person, so the name was kept. Take it out if they are no longer in the photo.": "Trouvé avant la modification du fichier de cette photo. Aucun visage de la photo actuelle n'est clairement cette personne, le nom a donc été conservé. Retirez-le si elle n'est plus sur la photo.",
   "Unnamed": "Sans nom",
   "Restore": "Restaurer",
   "Merge": "Fusionner",
@@ -110,6 +111,7 @@
     "one": "Lecture de {photos} terminée : {count} visage trouvé.",
     "other": "Lecture de {photos} terminée : {count} visages trouvés."
   },
+  "Names kept on changed photos without a clear match: {names}.": "Noms conservés sur des photos modifiées, sans correspondance claire : {names}.",
   "Stopped.": "Arrêté.",
   "The face models took too long to load.": "Le chargement des modèles de visage a pris trop de temps.",
   "The face models wouldn't load: {reason}": "Les modèles de visage n'ont pas pu être chargés : {reason}",

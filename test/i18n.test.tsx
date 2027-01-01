@@ -81,7 +81,7 @@ afterEach(() => {
 /** Every key People shows: what it registers, what its source asks for, and
  *  what the panel, the marker and the preferences ask for in the states they have. */
 async function shownKeys(): Promise<Set<string>> {
-  const keys = new Set<string>([manifest.name, ...literalKeys(), ...Object.values(TIPS), FORGET_TIPS.open]);
+  const keys = new Set<string>([manifest.name, ...literalKeys(), ...Object.values(TIPS), FORGET_TIPS.open, FORGET_TIPS.history]);
 
   const reg = fakeApi();
   activate(reg.api);
@@ -124,7 +124,7 @@ describe("People in other languages", () => {
   it("declares the languages it ships, and needs the Safelight that reads them", () => {
     const files = readdirSync(LOCALES).map((f) => f.replace(/\.json$/, "")).sort();
     expect([...manifest.languages.available].sort()).toEqual(files);
-    expect(manifest.minAppVersion).toBe("3.2.11");
+    expect(manifest.minAppVersion).toBe("3.4.0");
   });
 
   it("translates every key it shows, in every language, with the same placeholders", async () => {

@@ -2,6 +2,7 @@
 // What the panel does over the people and the app: scanning with its notice
 // and cancel, downloading the models, the grid filter, and the pictures.
 
+import { PHOTO_DATA_KEY } from "./data/photo-faces";
 import { gridFilter } from "./filter";
 import { downloadModels, modelsReady, type ModelFiles } from "./models";
 import type { People } from "./people";
@@ -45,6 +46,19 @@ export async function forgetFaceData(keywords: boolean): Promise<void> {
     ui().setState({ selected: [], focus: null, mergeFrom: null, error: null });
     const { t } = api.i18n;
     api.ui.notify({ message: keywords ? t("Forgot all face data and removed the People keywords.") : t("Forgot all face data."), tone: "success" });
+  } catch (e) {
+    api.ui.notify({ message: message(e), tone: "error" });
+  }
+}
+
+/** Takes the faces out of the versions the project's history saved with them, once
+ *  the person has agreed in Safelight's own dialogue, and says how it went. */
+export async function takeFacesOutOfHistory(): Promise<void> {
+  const { t } = api.i18n;
+  try {
+    const { versions, removed } = await api.develop.removeLocalPhotoDataFromHistory(PHOTO_DATA_KEY);
+    if (removed) api.ui.notify({ message: t("Took the faces out of {count} saved versions.", { count: versions }), tone: "success" });
+    else if (versions === 0) api.ui.notify({ message: t("No saved version of this project holds faces."), tone: "info" });
   } catch (e) {
     api.ui.notify({ message: message(e), tone: "error" });
   }

@@ -26,6 +26,13 @@ describe("the README", () => {
     expect(privacy).toMatch(/downloaded once/);
   });
 
+  it("says in Privacy what is kept, where it lies, and what goes along with a shared history", () => {
+    const privacy = section("Privacy", "How to use it");
+    for (const said of [".safelight/local-blobs/", "small picture", "128 numbers", "settings on this computer", "history never holds faces", "1.2 or earlier do hold them", "can't be called back", "synced drive"])
+      expect(privacy, said).toContain(said);
+    expect(privacy).toContain("**Take faces out of the project history**");
+  });
+
   it("says in Privacy how to forget everything", () => {
     expect(section("Privacy", "How to use it")).toMatch(/Forget all face data/);
   });

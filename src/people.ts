@@ -28,7 +28,7 @@ export interface PeopleHost {
   /** Every photo's id, in the catalogue's order. */
   photoIds(): string[];
   /** Names the contents another program saved over a photo's file; undefined for
-   *  the file as it was imported, and on Safelight before 3.3.1. */
+   *  the file as it was imported. */
   contentsRevision(photoId: string): string | undefined;
   readData(photoId: string): Promise<Uint8Array | null>;
   /** Keeps the faces with the photo; null forgets them. */

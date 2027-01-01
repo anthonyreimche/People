@@ -1,5 +1,5 @@
 // People, a Safelight extension (GPL-3.0-or-later).
-// What is kept with each photo (api.develop.putPhotoData, under "faces"): the
+// What is kept with each photo (api.develop.putLocalPhotoData, under "faces"): the
 // faces found in it, each with where it is, how sure the finder was, a
 // description of who it looks like, a small picture of it for the panel and
 // the person it was put with. A few hundred bytes of numbers and a few

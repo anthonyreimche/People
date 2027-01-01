@@ -50,5 +50,9 @@
   "Read {photos}: {count} faces found.": {
     "one": "Read {photos}: {count} face found.",
     "other": "Read {photos}: {count} faces found."
+  },
+  "Took the faces out of {count} saved versions.": {
+    "one": "Took the faces out of {count} saved version.",
+    "other": "Took the faces out of {count} saved versions."
   }
 }

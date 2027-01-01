@@ -46,7 +46,12 @@ export interface Rig {
   /** The photos' catalogue; `set` replaces it. */
   catalog: { photos: CatalogPhoto[]; set(photos: CatalogPhoto[]): void; selected(ids: string[]): void; keywords(id: string): string[] };
   /** What is kept with each photo, by "key:photoId". */
+  /** What is kept on this computer, by "<key>:<photo id>". */
   photoData: Map<string, Uint8Array>;
+  /** The keys asked to be taken out of the project's history, and what Safelight
+   *  answers next, in order. */
+  historyAsks: string[];
+  historyAnswers: ({ versions: number; removed: boolean } | Error)[];
   settings: Map<string, unknown>;
   /** Fires the extension's settings listeners as another window's change would. */
   changeSetting(key: string, value: unknown): void;
@@ -112,6 +117,8 @@ export function fakeApi(
   const stylesheets: { id: string; css: string }[] = [];
   const notices: Notice[] = [];
   const photoData = new Map<string, Uint8Array>();
+  const historyAsks: Rig["historyAsks"] = [];
+  const historyAnswers: Rig["historyAnswers"] = [];
   const settings = new Map<string, unknown>();
   const listeners = new Set<(key: string, value: unknown) => void>();
   const files = new Map<string, { spec: CachedFileSpec; kept: boolean; downloads: number }>();
@@ -218,8 +225,15 @@ export function fakeApi(
       },
     },
     develop: {
-      getPhotoData: async (key: string, id: string) => photoData.get(`${key}:${id}`) ?? null,
-      putPhotoData: (key: string, data: Uint8Array | null, id: string) => void (data ? photoData.set(`${key}:${id}`, data) : photoData.delete(`${key}:${id}`)),
+      // No getPhotoData or putPhotoData: what those keep goes into the project's history.
+      getLocalPhotoData: async (key: string, id: string) => photoData.get(`${key}:${id}`) ?? null,
+      removeLocalPhotoDataFromHistory: async (key: string) => {
+        historyAsks.push(key);
+        const answer = historyAnswers.shift() ?? { versions: 0, removed: false };
+        if (answer instanceof Error) throw answer;
+        return answer;
+      },
+      putLocalPhotoData: (key: string, data: Uint8Array | null, id: string) => void (data ? photoData.set(`${key}:${id}`, data) : photoData.delete(`${key}:${id}`)),
       renderPhotoFloatFrame: async (id: string, params: unknown, options: unknown) => {
         renders.push({ id, params, options });
         return frames.get(id) ?? null;
@@ -292,6 +306,8 @@ export function fakeApi(
       keywords: (id) => catalog.getState().photos.find((p) => p.id === id)?.keywords ?? [],
     },
     photoData,
+    historyAsks,
+    historyAnswers,
     settings,
     changeSetting: (key, value) => {
       settings.set(key, value);

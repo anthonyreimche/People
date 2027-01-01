@@ -37,11 +37,6 @@ let running: People | null = null;
 let grouping: ReturnType<typeof workerClusterer> | null = null;
 let stops: (() => void)[] = [];
 
-/** What Safelight 3.3.1 adds; older ones can't tell a photo's file was saved again. */
-interface Contents {
-  contentsRevision?(photo: CatalogPhoto): string | undefined;
-}
-
 export function hostFor(host: SafelightAPI): PeopleHost {
   const catalog = () => host.stores.useCatalogStore.getState();
   let byId: { photos: readonly CatalogPhoto[]; map: Map<string, CatalogPhoto> } | null = null;
@@ -54,11 +49,11 @@ export function hostFor(host: SafelightAPI): PeopleHost {
     photoIds: () => catalog().photos.map((p) => p.id),
     contentsRevision: (id) => {
       const known = photo(id);
-      const contents: SafelightAPI["catalog"] & Contents = host.catalog;
-      return known && contents.contentsRevision?.(known);
+      return known && host.catalog.contentsRevision(known);
     },
-    readData: (id) => host.develop.getPhotoData(PHOTO_DATA_KEY, id),
-    writeData: (id, bytes) => host.develop.putPhotoData(PHOTO_DATA_KEY, bytes, id),
+    // Kept out of the project's history; what an earlier version kept is moved over.
+    readData: (id) => host.develop.getLocalPhotoData(PHOTO_DATA_KEY, id),
+    writeData: (id, bytes) => host.develop.putLocalPhotoData(PHOTO_DATA_KEY, bytes, id),
     frame: async (id) => {
       // The photo's own look: its stored one, or this build's fresh defaults (as-shot white
       // balance) for a photo never edited.
@@ -126,7 +121,7 @@ export function activate(host: SafelightAPI): void {
     title: "People",
     fields: PREF_FIELDS,
     component: PeoplePreferences,
-    keywords: ["faces", "face recognition", "keywords", "names", "forget", "delete", "privacy", "remove keywords"],
+    keywords: ["faces", "face recognition", "keywords", "names", "forget", "delete", "privacy", "remove keywords", "history", "remote", "share"],
   });
   host.registerPanel({
     id: PANEL_ID,

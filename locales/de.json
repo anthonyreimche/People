@@ -120,5 +120,13 @@
   "unknown error": "unbekannter Fehler",
   "Reading the photo's faces took too long and was stopped.": "Das Lesen der Gesichter im Foto hat zu lange gedauert und wurde abgebrochen.",
   "The faces couldn't be read: {reason}": "Die Gesichter konnten nicht gelesen werden: {reason}",
-  "The face models were stopped.": "Die Gesichtsmodelle wurden beendet."
+  "The face models were stopped.": "Die Gesichtsmodelle wurden beendet.",
+  "People keeps faces out of the project's history, but versions saved with People 1.2 or earlier hold them. This takes them out of every saved version of this project, after asking. Copies already pushed or shared keep them.": "Personen hält Gesichter aus dem Projektverlauf heraus, aber Versionen, die mit Personen 1.2 oder älter gespeichert wurden, enthalten sie. Dies entfernt sie nach einer Rückfrage aus allen gespeicherten Versionen dieses Projekts. Bereits gesendete oder geteilte Kopien behalten sie.",
+  "Versions already saved in a project's history may still hold faces. “Take faces out of the project history” removes those.": "Bereits gespeicherte Versionen im Verlauf eines Projekts können noch Gesichter enthalten. „Gesichter aus dem Projektverlauf entfernen“ löscht sie dort.",
+  "Take faces out of the project history…": "Gesichter aus dem Projektverlauf entfernen…",
+  "Took the faces out of {count} saved versions.": {
+    "one": "Die Gesichter wurden aus {count} gespeicherten Version entfernt.",
+    "other": "Die Gesichter wurden aus {count} gespeicherten Versionen entfernt."
+  },
+  "No saved version of this project holds faces.": "Keine gespeicherte Version dieses Projekts enthält Gesichter."
 }

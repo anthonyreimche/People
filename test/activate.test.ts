@@ -30,9 +30,9 @@ describe("activate", () => {
   });
 
   it("is built for Safelight 3.2.11, which has the model download and reads its translations", () => {
-    expect(manifest.minAppVersion).toBe("3.2.11");
+    expect(manifest.minAppVersion).toBe("3.4.0");
     expect(manifest.license).toBe("GPL-3.0-or-later");
-    expect(manifest.version).toBe("1.2.2");
+    expect(manifest.version).toBe("1.3.0");
   });
 
   it("registers preferences for every taste, each with its usual choice", () => {
@@ -84,12 +84,6 @@ describe("a photo whose file was saved again", () => {
     expect(host.contentsRevision("p1")).toBe("05bc46639c409371.mybb2exm");
     expect(host.contentsRevision("p2")).toBeUndefined();
     expect(host.contentsRevision("gone")).toBeUndefined();
-  });
-
-  it("is left as it was on a Safelight that can't tell", () => {
-    const rig = fakeApi([photo("p1", { fileRevision: "05bc46639c409371.mybb2exm" } as object)]);
-    const catalog = { ...rig.api.catalog, contentsRevision: undefined };
-    expect(hostFor({ ...rig.api, catalog } as typeof rig.api).contentsRevision("p1")).toBeUndefined();
   });
 });
 

@@ -116,3 +116,40 @@ describe("Forget all face data", () => {
     expect(rig.notices.at(-1)?.options.message).toBe("Forgot all face data and removed the People keywords.");
   });
 });
+
+describe("Take faces out of the project history", () => {
+  const press = async (rig: Rig, ...answers: Rig["historyAnswers"]) => {
+    render(React.createElement(rig.settingsPanels[0].component as React.ComponentType));
+    rig.historyAnswers.push(...answers);
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Take faces out of the project history…" })));
+    return rig.notices.at(-1)?.options;
+  };
+
+  it("asks for the faces only, leaves the ones kept here, and says how many versions changed", async () => {
+    const rig = await started();
+    expect(await press(rig, { versions: 3, removed: true })).toMatchObject({ message: "Took the faces out of 3 saved versions.", tone: "success" });
+    expect(rig.historyAsks).toEqual([PHOTO_DATA_KEY]);
+    expect(rig.photoData.size).toBe(2);
+  });
+
+  it("says so when no version holds any, and nothing after a no", async () => {
+    const rig = await started();
+    expect(await press(rig, { versions: 0, removed: false })).toMatchObject({ message: "No saved version of this project holds faces." });
+    cleanup();
+    const before = rig.notices.length;
+    await press(rig, { versions: 2, removed: false });
+    expect(rig.notices).toHaveLength(before);
+  });
+
+  it("says why it failed", async () => {
+    const rig = await started();
+    expect(await press(rig, new Error("This project is open read-only."))).toMatchObject({ message: "This project is open read-only.", tone: "error" });
+  });
+
+  it("is named by Forget, which doesn't reach saved versions", async () => {
+    const rig = await started();
+    await forget(rig, null);
+    expect(rig.choices[0].message).toContain("Take faces out of the project history");
+    expect(rig.historyAsks).toEqual([]);
+  });
+});

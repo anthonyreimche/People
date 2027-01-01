@@ -81,5 +81,12 @@
   "unknown error": "未知错误",
   "Reading the photo's faces took too long and was stopped.": "读取照片中的人脸耗时过长，已停止。",
   "The faces couldn't be read: {reason}": "无法读取人脸：{reason}",
-  "The face models were stopped.": "人脸模型已停止。"
+  "The face models were stopped.": "人脸模型已停止。",
+  "People keeps faces out of the project's history, but versions saved with People 1.2 or earlier hold them. This takes them out of every saved version of this project, after asking. Copies already pushed or shared keep them.": "“人物”不会将人脸存入项目历史，但用“人物”1.2 或更早版本保存的版本中含有人脸。此操作会在询问后将人脸从此项目所有已保存的版本中移除。已经推送或共享的副本仍会保留人脸。",
+  "Versions already saved in a project's history may still hold faces. “Take faces out of the project history” removes those.": "项目历史中已保存的版本可能仍含有人脸。“从项目历史中移除人脸”可将其移除。",
+  "Take faces out of the project history…": "从项目历史中移除人脸…",
+  "Took the faces out of {count} saved versions.": {
+    "other": "已从 {count} 个已保存的版本中移除人脸。"
+  },
+  "No saved version of this project holds faces.": "此项目没有已保存的版本含有人脸。"
 }

@@ -1,14 +1,16 @@
 // People, a Safelight extension (GPL-3.0-or-later).
 // Preferences ▸ Extensions ▸ People, face data: the one action that deletes what
-// People has learned, asked in core's own choice dialogue.
+// People has learned, asked in core's own choice dialogue, and the one that takes
+// faces out of versions of the project saved before 1.3.0.
 
-import { forgetFaceData } from "./actions";
+import { forgetFaceData, takeFacesOutOfHistory } from "./actions";
 import { React, api } from "./rt";
 import { PREF_FIELDS } from "./prefs";
 import type { SettingsField } from "./safelight";
 
 export const FORGET_TIPS = {
   open: "Delete the faces, pictures and descriptions kept with photos, and everyone named, merged or set aside. In this project they go now; in any other project they are ignored and deleted the next time it is opened. Your photos are untouched.",
+  history: "People keeps faces out of the project's history, but versions saved with People 1.2 or earlier hold them. This takes them out of every saved version of this project, after asking. Copies already pushed or shared keep them.",
   keywords: "Also take the People keywords off the photos they were written on. Keywords you added yourself stay.",
 } as const;
 
@@ -20,6 +22,8 @@ export async function askToForget(): Promise<void> {
     title: t("Forget all face data"),
     message: [
       t("People's faces and names will be deleted in this project now, and in any other project the next time it is opened, so they can't come back from there. This can't be undone; scanning the photos again finds the faces again."),
+      "",
+      t("Versions already saved in a project's history may still hold faces. “Take faces out of the project history” removes those."),
       "",
       t("The keywords People wrote on photos can come off too. Keywords you added yourself stay."),
     ].join("\n"),
@@ -36,9 +40,15 @@ export async function askToForget(): Promise<void> {
  *  extension; the fields are drawn here, with the kit, as Safelight's own
  *  would be. */
 export function PeoplePreferences() {
-  const { Button, Field, NumberInput, Section, Select, Toggle } = api.ui;
+  const { Button, Field, NumberInput, Section, Select, Stack, Toggle } = api.ui;
   const [, redraw] = React.useReducer((n: number) => n + 1, 0);
   const t = api.i18n.useT();
+  const [changingHistory, setChangingHistory] = React.useState(false);
+  const takeOut = async () => {
+    setChangingHistory(true);
+    await takeFacesOutOfHistory();
+    setChangingHistory(false);
+  };
   React.useEffect(() => api.settings.onChange(() => redraw()), []);
   const control = (f: SettingsField) => {
     const set = (v: unknown) => api.settings.set(f.key, v);
@@ -70,9 +80,14 @@ export function PeoplePreferences() {
         </Field>
       ))}
       <Section title={t("Face data")}>
-        <Button variant="danger" title={t(FORGET_TIPS.open)} onClick={() => void askToForget()}>
-          {t("Forget all face data…")}
-        </Button>
+        <Stack>
+          <Button variant="danger" title={t(FORGET_TIPS.open)} onClick={() => void askToForget()}>
+            {t("Forget all face data…")}
+          </Button>
+          <Button variant="danger" title={t(FORGET_TIPS.history)} disabled={changingHistory} onClick={() => void takeOut()}>
+            {t("Take faces out of the project history…")}
+          </Button>
+        </Stack>
       </Section>
     </>
   );

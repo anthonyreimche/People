@@ -31,7 +31,7 @@ Everything runs on this computer. Your photos and the faces in them are never up
 4. Double-click an unnamed person, or press F2 on it, and type a name. People writes the name as a keyword on each photo they are in, and moves them to **People**. Typing the name of someone who is already named joins the two. Double-clicking a named person renames them: the keyword changes on every photo, in one undo step.
 5. Faces found in photos you scan later are matched to the people you have named, and given their keyword.
 
-![The People panel before a scan: Scan for the selected photos, and Scan all photos shown.](media/panel.webp)
+![People scans four photos and finds the one face, in a studio portrait; it is given the name Anthony, and a click on the name leaves only that photo in the grid.](media/clip-name.webp)
 
 ### Fixing a mistake
 
